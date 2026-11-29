@@ -6,9 +6,9 @@ All plugins are declared via `vim.pack.add()` in `init.lua`. Configuration lives
 
 | Plugin | Role |
 |--------|------|
-| `rebelot/kanagawa.nvim` | Kanagawa colour scheme; `colorscheme kanagawa-wave` (Wave variant), configured via `kanagawa.setup{ theme = "wave" }` in `init.lua` with a hand-tuned `ui.bg` (#1A1B2F) |
-| `ui.kanagawa` | Local override layer — sources the Wave palette from `kanagawa.colors` and provides the lualine palette + diagnostic/gutter highlight overrides |
-| `nvim-lualine/lualine.nvim` | Status line — Kanagawa Wave themed, shows mode/branch/diff/diagnostics/filename/rails env/location |
+| `rebelot/kanagawa.nvim` | Kanagawa colour scheme — dynamically follows macOS appearance (`kanagawa-lotus` when light, `kanagawa-wave` when dark) |
+| `ui.kanagawa` | Local override layer — sources the active Wave/Lotus palette from `kanagawa.colors` and provides the lualine palette + diagnostic/gutter highlight overrides |
+| `nvim-lualine/lualine.nvim` | Status line — Kanagawa Wave/Lotus themed, shows mode/branch/diff/diagnostics/filename/rails env/location |
 | `nvim-tree/nvim-web-devicons` | File-type icons (dependency) |
 | `echasnovski/mini.nvim` | `mini.statusline` + `mini.pick` used; provides mini.icons for nvim-tree |
 | `folke/snacks.nvim` | Dashboard, picker, notifier, git-browse, words, scope, quickfile, statuscolumn, bigfile, image, scroll, input; priority 1000, never lazy |

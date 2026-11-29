@@ -1,12 +1,18 @@
 # Vdots
 
+- **Applies to version:** `0893026.M3`
+- **Last verified:** `2026-11-28`
+- **Reconfirm by:** `2027-02-26`
+
 The root `VERSION` file carries the shared Astronomicon platform epoch. See
 [zdots platform sync](https://github.com/just3ws/zdots/blob/main/docs/agents/platform-sync.md)
-for the six aligned repositories and rollout procedure.
+and the [Platform Ecosystem diagrams](https://github.com/just3ws/zdots/blob/main/docs/diagrams/README.md)
+for the aligned repositories and rollout procedure.
 
 A native-first Neovim configuration: Lua, `vim.pack` for plugins, built-in LSP,
-and a `;`-leader keymap surfaced through which-key. Ships its own doctor, update,
-and test tooling. Part of a four-repo personal platform (see
+dynamic Kanagawa Wave/Lotus macOS appearance switching, and a `;`-leader keymap
+surfaced through which-key. Ships its own doctor, update, and test tooling. Part
+of the three-repo personal platform (`zdots`, `adots`, `vdots`; see
 [zdots](https://github.com/just3ws/zdots)); works standalone.
 
 ## Installation
