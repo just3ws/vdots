@@ -1,6 +1,10 @@
 # CLAUDE.md — vdots
 
-All repository guidelines and test/lint gates live in [AGENTS.md](AGENTS.md).
+All repository guidelines and test/lint gates live in AGENTS.md. Claude Code loads it through this import (a plain link isn't read):
+
+@AGENTS.md
+
+Skills live in `.agents/skills/`; `.claude/skills/` links to them so Claude Code sees the same set (`zdots-skills-sync` in zdots).
 
 ## Sole Authorship & No AI Attribution
 
