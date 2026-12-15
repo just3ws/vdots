@@ -257,6 +257,143 @@ test("LSP servers configured: ruby_lsp", function()
   assert_true(vim.lsp.config["ruby_lsp"] ~= nil, "ruby_lsp config should exist")
 end)
 
+-- The servers match the work: Rails (Ruby, HAML, JS with Flow), TypeScript 7 on
+-- bun, zdots (zsh, bash, bats, Ruby), Go and Markdown.
+test("LSP server list is this machine's work, nothing else", function()
+  local servers = {}
+  for _, name in ipairs(require("editor.lsp").servers) do
+    servers[name] = true
+  end
+  for _, name in ipairs {
+    "lua_ls",
+    "gopls",
+    "ruby_lsp",
+    "bashls",
+    "yamlls",
+    "marksman",
+    "vtsls",
+    "tsc",
+  } do
+    assert_true(servers[name], name .. " should be enabled")
+  end
+  for _, name in ipairs { "sqls", "basedpyright", "terraformls", "standardrb" } do
+    assert_true(not servers[name], name .. " should not be enabled")
+  end
+end)
+
+test("bashls also serves bats files", function()
+  assert_true(vim.tbl_contains(vim.lsp.config.bashls.filetypes, "bats"), "bats in bashls filetypes")
+end)
+
+local function fixture_root(files)
+  local root = vim.fn.tempname()
+  for path, body in pairs(files) do
+    local full = root .. "/" .. path
+    vim.fn.mkdir(vim.fs.dirname(full), "p")
+    vim.fn.writefile(vim.split(body, "\n"), full)
+  end
+  return root
+end
+
+test("TypeScript 7 projects get the native tsc server, not vtsls", function()
+  local lsp = require "editor.lsp"
+  local ts7 = fixture_root { ["node_modules/typescript/package.json"] = '{"version":"7.0.2"}' }
+  local ts5 = fixture_root { ["node_modules/typescript/package.json"] = '{"version":"5.9.3"}' }
+  local none = fixture_root { ["package.json"] = "{}" }
+  assert_eq(lsp.ts_major(ts7), 7, "major from node_modules")
+  assert_eq(lsp.ts_major(ts5), 5, "major from node_modules")
+  assert_eq(lsp.ts_major(none), nil, "no typescript installed")
+  assert_true(lsp.native_ts(ts7), "TS 7 is native")
+  assert_true(not lsp.native_ts(ts5), "TS 5 is not")
+end)
+
+test("Flow projects turn off vtsls's JavaScript checks", function()
+  local lsp = require "editor.lsp"
+  assert_true(
+    lsp.flow_root(fixture_root { [".flowconfig"] = "[ignore]" }),
+    ".flowconfig marks Flow"
+  )
+  assert_true(not lsp.flow_root(fixture_root { ["package.json"] = "{}" }), "no .flowconfig")
+end)
+
+test("Mason installs only the servers in use", function()
+  local pkgs = {}
+  for _, name in ipairs(require("editor.mason").servers) do
+    pkgs[name] = true
+  end
+  assert_true(pkgs["bash-language-server"], "bash-language-server")
+  for _, name in ipairs { "basedpyright", "terraform-ls", "sqls", "js-debug-adapter" } do
+    assert_true(not pkgs[name], name .. " should be gone")
+  end
+end)
+
+-- ============================================================================
+-- Formatting and linting
+-- ============================================================================
+test("Ruby formats through ruby_lsp (the project's bundled RuboCop)", function()
+  local by_ft = require("conform").formatters_by_ft
+  assert_eq(by_ft.ruby, nil, "no conform formatter for ruby")
+end)
+
+test("Shell scripts format with shfmt", function()
+  local by_ft = require("conform").formatters_by_ft
+  for _, ft in ipairs { "sh", "bash", "bats" } do
+    assert_eq(by_ft[ft] and by_ft[ft][1], "shfmt", ft)
+  end
+end)
+
+test("Prettier formats on save only where the project configures it", function()
+  local f = require "editor.formatting"
+  assert_eq(f.on_save("typescript", false), nil, "no Prettier config: save leaves it alone")
+  assert_eq(f.on_save("scss", true).timeout_ms, 500, "Prettier config: formats")
+  assert_eq(f.on_save("ruby", false).timeout_ms, 3000, "ruby via ruby_lsp gets longer")
+  assert_eq(f.on_save("bash", false), nil, "shell is manual only")
+  assert_eq(require("conform").formatters_by_ft.scss[1], "prettierd", "scss")
+end)
+
+test("Linters match the work: zsh -n, haml-lint; RuboCop stays in ruby_lsp", function()
+  local by_ft = require("lint").linters_by_ft
+  assert_eq(by_ft.ruby, nil, "ruby_lsp reports RuboCop")
+  assert_eq(by_ft.zsh[1], "zsh", "zsh")
+  assert_eq(by_ft.haml[1], "haml_lint", "haml")
+  assert_true(require("lint").linters.haml_lint ~= nil, "haml_lint defined")
+end)
+
+test("A linter whose tool is missing is skipped, not an error", function()
+  local names = require("editor.linting").runnable({ "zsh", "no-such-linter-xyz" }, vim.fn.getcwd())
+  assert_eq(table.concat(names, ","), "zsh", "only runnable linters")
+end)
+
+test("haml-lint's JSON report becomes diagnostics", function()
+  local parse = require("editor.linting").parse_haml_lint
+  local out = vim.json.encode {
+    files = {
+      {
+        path = "a.haml",
+        offenses = {
+          {
+            severity = "warning",
+            message = "Avoid ids",
+            linter_name = "IdNames",
+            location = { line = 3 },
+          },
+        },
+      },
+    },
+  }
+  local d = parse(out)[1]
+  assert_eq(d.lnum, 2, "0-based line")
+  assert_eq(d.message, "Avoid ids", "message")
+  assert_eq(d.code, "IdNames", "code")
+  assert_eq(d.severity, vim.diagnostic.severity.WARN, "severity")
+end)
+
+test("Test adapters: minitest, rspec, go; no vitest", function()
+  assert_true(pcall(require, "neotest-minitest"), "neotest-minitest")
+  assert_true(pcall(require, "neotest-rspec"), "neotest-rspec")
+  assert_true(not pcall(require, "neotest-vitest"), "neotest-vitest removed")
+end)
+
 test("blink.cmp has LSP source", function()
   local blink = require "blink.cmp"
   -- Check if blink.cmp is configured with lsp source
@@ -302,6 +439,44 @@ test("Parser list covers what plugins' health checks need", function()
   for _, lang in ipairs(wanted) do
     assert_true(have[lang], lang .. " should be in editor.treesitter.parsers")
   end
+end)
+
+test("Parser list is the languages here; front-end frameworks and Terraform are gone", function()
+  local have = {}
+  for _, lang in ipairs(require("editor.treesitter").parsers) do
+    have[lang] = true
+  end
+  for _, lang in ipairs {
+    "ruby",
+    "zsh",
+    "embedded_template",
+    "gitcommit",
+    "graphql",
+    "jsdoc",
+    "gotmpl",
+  } do
+    assert_true(have[lang], lang .. " should be listed")
+  end
+  for _, lang in ipairs { "svelte", "vue", "terraform", "hcl" } do
+    assert_true(not have[lang], lang .. " should be dropped")
+  end
+end)
+
+test(
+  "Ruby keeps regex syntax (vim-ruby, vim-rails, endwise); its parser serves neotest and textobjects",
+  function()
+    local ts = require "editor.treesitter"
+    assert_true(not ts.highlight "ruby", "no treesitter highlighting for ruby")
+    assert_true(ts.highlight "go", "go highlights with treesitter")
+  end
+)
+
+test("snacks quickfile leaves Ruby on regex syntax too", function()
+  assert_true(vim.tbl_contains(Snacks.config.quickfile.exclude, "ruby"), "ruby excluded")
+end)
+
+test("bats files parse as bash", function()
+  assert_eq(vim.treesitter.language.get_lang "bats", "bash", "bats → bash")
 end)
 
 test("Parser install is skipped headless (no UI, no downloads)", function()
@@ -657,6 +832,19 @@ test("Filetype detection for .rb", function()
   local ft = vim.bo.filetype
   assert_eq(ft, "ruby", "filetype for .rb")
   vim.cmd "bwipeout!"
+end)
+
+test("Filetypes from this machine: Brewfiles, Dangerfile, zdots functions, bun.lock", function()
+  local cases = {
+    ["Brewfile.common"] = "ruby",
+    ["Brewfile.work"] = "ruby",
+    ["Dangerfile"] = "ruby",
+    ["/Users/x/.config/zsh/functions/zdots-status"] = "zsh",
+    ["bun.lock"] = "jsonc",
+  }
+  for name, want in pairs(cases) do
+    assert_eq(vim.filetype.match { filename = name }, want, name)
+  end
 end)
 
 test("Filetype detection for .ackrc", function()

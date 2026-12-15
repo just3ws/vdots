@@ -2,34 +2,58 @@ local M = {}
 
 -- Parsers Neovim doesn't bundle, installed by nvim-treesitter (main branch: an
 -- installer and its queries, nothing more). Bundled: c, lua, markdown,
--- markdown_inline, query, vim, vimdoc. These cover the languages I edit and what
--- render-markdown, snacks and codecompanion parse inside Markdown. Not ruby:
--- vim-ruby, vim-rails and vim-endwise read the regex syntax a parser would turn off.
+-- markdown_inline, query, vim, vimdoc. The list follows the work: Rails
+-- (Ruby, ERB, HAML's HTML, JS, SCSS, GraphQL, YAML), TypeScript and JSON,
+-- zdots (zsh, bash, Go, Make), git itself, and what render-markdown, snacks and
+-- codecompanion parse inside Markdown (latex, regex, html).
 M.parsers = {
   "bash",
   "css",
   "diff",
   "dockerfile",
+  "embedded_template",
+  "git_config",
+  "git_rebase",
+  "gitcommit",
+  "gitignore",
   "go",
   "gomod",
-  "hcl",
+  "gosum",
+  "gotmpl",
+  "gowork",
+  "graphql",
   "html",
   "javascript",
+  "jq",
+  "jsdoc",
   "json",
   "latex",
+  "make",
   "python",
   "regex",
+  "ruby",
   "scss",
   "sql",
-  "svelte",
-  "terraform",
+  "ssh_config",
   "toml",
   "tsx",
   "typescript",
-  "typst",
-  "vue",
+  "xml",
   "yaml",
+  "zsh",
 }
+
+-- Filetypes whose regex syntax stays on: vim-ruby, vim-rails and vim-endwise read
+-- it, and treesitter highlighting turns it off. Their parsers still serve neotest,
+-- textobjects and context.
+M.regex_syntax = { ruby = true }
+
+---Whether treesitter highlights this language.
+---@param lang string
+---@return boolean
+function M.highlight(lang)
+  return not M.regex_syntax[lang]
+end
 
 ---Install any missing parser in M.parsers (async; already-installed ones are
 ---skipped). Needs a UI: headless and CI runs never download.
@@ -52,12 +76,14 @@ function M.setup()
   -- Highlighting is enabled by default for many languages.
   -- For others, we can enable it via autocmd or globally.
 
+  vim.treesitter.language.register("bash", "bats")
+
   -- Enable native treesitter highlighting globally (standard in 0.12+)
   vim.api.nvim_create_autocmd("FileType", {
     callback = function(args)
       local bufnr = args.buf
       local lang = vim.treesitter.language.get_lang(vim.bo[bufnr].filetype)
-      if lang then
+      if lang and M.highlight(lang) then
         pcall(vim.treesitter.start, bufnr, lang)
       end
     end,

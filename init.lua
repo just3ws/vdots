@@ -66,9 +66,8 @@ vim.pack.add {
   { src = "https://github.com/nvim-lua/plenary.nvim" },
   -- Release tag so blink downloads its prebuilt Rust fuzzy lib (no cargo).
   { src = "https://github.com/saghen/blink.cmp", version = vim.version.range "1.*" },
-  -- JS/TS test runner + debugger
-  { src = "https://github.com/marilari88/neotest-vitest" },
-  { src = "https://github.com/mxsdev/nvim-dap-vscode-js" },
+  -- Minitest runner (Rails)
+  { src = "https://github.com/zidhuss/neotest-minitest" },
 }
 
 require "editor.options" -- General settings (all vim.opt)
@@ -184,7 +183,8 @@ require("snacks").setup {
   words = { enabled = true },
   rename = { enabled = true },
   scope = { enabled = true },
-  quickfile = { enabled = true },
+  -- quickfile starts treesitter on the first file; Ruby keeps its regex syntax.
+  quickfile = { enabled = true, exclude = { "latex", "ruby" } },
   statuscolumn = { enabled = true },
   bigfile = { enabled = true },
 }
@@ -268,61 +268,4 @@ vim.api.nvim_create_autocmd("LspAttach", {
   end,
 })
 
-vim.lsp.config("gopls", {
-  settings = {
-    gopls = {
-      usePlaceholders = true,
-      completeUnimported = true,
-      analyses = { unusedparams = true },
-    },
-  },
-})
-vim.lsp.config("lua_ls", {
-  settings = {
-    Lua = { diagnostics = { globals = { "vim" } }, workspace = { checkThirdParty = false } },
-  },
-})
-vim.lsp.config("ruby_lsp", { init_options = { formatter = "auto" } })
-vim.lsp.config("yamlls", { settings = { yaml = { keyOrdering = false } } })
-vim.lsp.config("vtsls", {
-  settings = {
-    typescript = {
-      -- Pick up the workspace's own typescript install (matches project tsconfig paths).
-      tsdk = vim.fn.getcwd() .. "/node_modules/typescript/lib",
-      inlayHints = {
-        parameterNames = { enabled = "literals" },
-        variableTypes = { enabled = true },
-        returnTypes = { enabled = true },
-      },
-    },
-    vtsls = {
-      -- Monorepo: auto-detect the workspace tsconfig so @phalanxduel/* paths resolve.
-      autoUseWorkspaceTsdk = true,
-    },
-  },
-})
-vim.lsp.config("sqls", {
-  settings = {
-    sqls = {
-      connections = {
-        -- Matches the typical dev DATABASE_URL in .env.example / docker-compose.yml.
-        {
-          driver = "postgresql",
-          dataSourceName = "host=127.0.0.1 port=5432 dbname=phalanxduel_dev",
-        },
-      },
-    },
-  },
-})
-
-vim.lsp.enable {
-  "lua_ls",
-  "gopls",
-  "ruby_lsp",
-  "standardrb",
-  "basedpyright",
-  "yamlls",
-  "terraformls",
-  "vtsls",
-  "sqls",
-}
+require("editor.lsp").setup() -- servers for Rails, TypeScript, shell, Go and Markdown

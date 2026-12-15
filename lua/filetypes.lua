@@ -13,6 +13,10 @@ vim.filetype.add {
     ["compose.yaml"] = "yaml.docker-compose",
     [".gitlab-ci.yml"] = "yaml.gitlab",
     [".mdlrc"] = "ruby",
+    ["Dangerfile"] = "ruby",
+    ["bun.lock"] = "jsonc",
+    [".stylelintrc"] = "json",
+    [".flowconfig"] = "dosini",
     [".env"] = "sh",
     [".erdconfig"] = "yaml",
     [".eslintignore"] = "gitignore",
@@ -29,6 +33,8 @@ vim.filetype.add {
   },
   pattern = {
     ["%.env%..*"] = "sh",
+    ["Brewfile%..*"] = "ruby",
+    [".*/zsh/functions/[^.]+"] = "zsh",
     [".*ackrc.*"] = "ackrc",
   },
 }

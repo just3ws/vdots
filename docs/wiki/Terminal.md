@@ -31,13 +31,13 @@ The three slots (`<C-1>` / `<C-2>` / `<C-3>`) are fully independent terminals.
 Each has a persistent shell session: toggling one closed does not kill its
 process; reopening it reconnects to the same shell.
 
-Suggested workflow for a pnpm monorepo:
+Suggested workflow:
 
 | Slot | Suggested use |
 |------|--------------|
 | 1 (`<C-/>` or `<C-1>`) | General / ad-hoc shell |
-| 2 (`<C-2>`) | `pnpm dev:server` |
-| 3 (`<C-3>`) | `pnpm dev:client` |
+| 2 (`<C-2>`) | Tests: `bin/rails test <file>` or `bun test` |
+| 3 (`<C-3>`) | `lazygit` |
 
 ---
 

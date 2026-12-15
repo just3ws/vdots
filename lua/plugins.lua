@@ -103,6 +103,8 @@ function M.setup_all()
   -- Render-markdown
   require("render-markdown").setup {
     file_types = { "markdown", "codecompanion" },
+    -- No LaTeX in my Markdown; this also drops the latex2text/utftex health warning.
+    latex = { enabled = false },
   }
 
   -- Telescope
@@ -181,47 +183,12 @@ function M.setup_all()
     enable_autocmd = false,
   }
 
-  -- Conform
-  require("conform").setup {
-    formatters_by_ft = {
-      lua = { "stylua" },
-      ruby = { "standardrb", "rubocop", stop_after_first = true },
-      go = { "goimports", "gofmt" },
-      javascript = { "prettierd", "prettier", stop_after_first = true },
-      typescript = { "prettierd", "prettier", stop_after_first = true },
-      javascriptreact = { "prettierd", "prettier", stop_after_first = true },
-      typescriptreact = { "prettierd", "prettier", stop_after_first = true },
-      json = { "prettierd", "prettier", stop_after_first = true },
-      jsonc = { "prettierd", "prettier", stop_after_first = true },
-      yaml = { "prettierd", "prettier", stop_after_first = true },
-    },
-    format_on_save = {
-      timeout_ms = 500,
-      lsp_fallback = true,
-    },
-  }
+  -- Formatting (conform) and linting (nvim-lint): editor.formatting, editor.linting
+  require("editor.formatting").setup()
   map("", "<leader>f", function()
-    require("conform").format { async = true, lsp_fallback = true }
+    require("conform").format { async = true, lsp_format = "fallback" }
   end, "Format buffer")
-
-  -- Nvim-lint
-  local lint = require "lint"
-  lint.linters_by_ft = {
-    lua = { "selene" },
-    ruby = { "rubocop" },
-    go = { "golangcilint" },
-    javascript = { "eslint_d", "eslint" },
-    typescript = { "eslint_d", "eslint" },
-    javascriptreact = { "eslint_d" },
-    typescriptreact = { "eslint_d" },
-  }
-  local lint_augroup = vim.api.nvim_create_augroup("lint", { clear = true })
-  vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
-    group = lint_augroup,
-    callback = function()
-      lint.try_lint()
-    end,
-  })
+  require("editor.linting").setup()
 
   -- CodeCompanion
   require("codecompanion").setup {
@@ -261,6 +228,9 @@ function M.setup_all()
   -- Neotest
   require("neotest").setup {
     adapters = {
+      -- Rails apps: Minitest through the bundle (bundle exec ruby -Itest <file>).
+      require "neotest-minitest" {},
+      -- zdots and other gems: RSpec.
       require "neotest-rspec" {
         rspec_cmd = function()
           return { "bundle", "exec", "rspec" }
@@ -269,11 +239,6 @@ function M.setup_all()
       require "neotest-go" {
         experimental = { test_table = true },
         args = { "-v", "-race" },
-      },
-      require "neotest-vitest" {
-        -- pnpm workspaces: run vitest from the workspace root so it finds each
-        -- package's vitest.config.ts via the pnpm workspace protocol.
-        vitestCommand = "pnpm vitest",
       },
     },
     output_panel = {
@@ -310,46 +275,6 @@ function M.setup_all()
   dapui.setup()
   require("dap-go").setup()
   require("dap-ruby").setup()
-
-  -- JS/TS DAP via vscode-js debug adapter (Node + Vitest)
-  local ok_jsdbg, dap_vscode_js = pcall(require, "dap-vscode-js")
-  if ok_jsdbg then
-    dap_vscode_js.setup {
-      debugger_path = vim.fn.stdpath "data" .. "/mason/packages/js-debug-adapter",
-      adapters = { "pwa-node", "node-terminal" },
-    }
-    for _, lang in ipairs { "javascript", "typescript", "javascriptreact", "typescriptreact" } do
-      dap.configurations[lang] = {
-        {
-          type = "pwa-node",
-          request = "launch",
-          name = "Launch with tsx (server)",
-          program = "${file}",
-          cwd = "${workspaceFolder}/server",
-          runtimeExecutable = "tsx",
-          sourceMaps = true,
-        },
-        {
-          type = "pwa-node",
-          request = "attach",
-          name = "Attach to running process",
-          processId = require("dap.utils").pick_process,
-          cwd = "${workspaceFolder}",
-          sourceMaps = true,
-        },
-        {
-          type = "pwa-node",
-          request = "launch",
-          name = "Debug Vitest (current file)",
-          program = "${workspaceFolder}/node_modules/vitest/vitest.mjs",
-          args = { "run", "${relativeFile}" },
-          cwd = "${workspaceFolder}",
-          sourceMaps = true,
-          smartStep = true,
-        },
-      }
-    end
-  end
 
   dap.listeners.after.event_initialized["dapui_config"] = function()
     dapui.open()

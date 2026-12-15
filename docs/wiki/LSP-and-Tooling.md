@@ -1,43 +1,43 @@
 # LSP and Tooling
 
-Language servers are configured with `vim.lsp.config()` and enabled with `vim.lsp.enable()` (Neovim 0.12 native API). Completion is provided by blink.cmp. Formatting runs on save via conform.nvim; linting triggers on `BufEnter`, `BufWritePost`, and `InsertLeave` via nvim-lint.
+The tooling follows the work I do: a Rails app (Minitest, HAML, JavaScript
+with Flow, SCSS, Buildkite YAML), TypeScript 7 on bun, zdots (zsh, bash, bats,
+Ruby with RSpec), Go, and Markdown everywhere. Tooling for other stacks is gone.
 
-## Tool sources — one per tool
+Servers are set in `lua/editor/lsp.lua` with `vim.lsp.config()` and enabled
+with `vim.lsp.enable()`. Completion is blink.cmp. conform.nvim formats
+(`lua/editor/formatting.lua`); nvim-lint lints (`lua/editor/linting.lua`) on
+`BufReadPost` and `BufWritePost`.
+
+## Tool Sources: One per Tool
 
 | Source | Owns | Why |
 |---|---|---|
-| **Mason** (`lua/editor/mason.lua`) | LSP servers: `lua-language-server`, `gopls`, `basedpyright`, `yaml-language-server`, `terraform-ls`, `marksman`, `vtsls`, `sqls`; DAP adapter: `js-debug-adapter` | used *only* inside Neovim |
-| **zdots Brewfile** (`Brewfile.common`) | `stylua`, `selene`, `luacheck`, `shellcheck`, `shfmt`, `prettier(d)`, `rubocop`, `standardrb`, `ffmpeg`, `rubberband` | the shell and CI run these too |
-| **mise / bundler** | `ruby-lsp`, `standardrb` (per-project gems), runtime hosts | project-scoped versions |
+| **Mason** (`lua/editor/mason.lua`) | `lua-language-server`, `gopls`, `yaml-language-server`, `bash-language-server`, `marksman`, `vtsls` | used *only* inside Neovim |
+| **zdots Brewfile** (`Brewfile.common`) | `stylua`, `selene`, `luacheck`, `shellcheck`, `shfmt`, `prettier`, `prettierd`, `goimports`, `golangci-lint`, `delve`, `actionlint` | the shell and CI run these too |
+| **The project** (bundle, `node_modules`) | `ruby-lsp` and the pinned RuboCop, `haml-lint`, TypeScript 7's `tsc --lsp`, `eslint` and `stylelint` | project-pinned versions |
 
-Don't add a lint/format tool to Mason, and don't add an LSP server to the
+Don't add a lint or format tool to Mason, and don't add an LSP server to the
 Brewfile. `require("editor.mason").setup()` runs before `vim.lsp.enable()` and
-prepends `mason/bin` to PATH; it is **skipped entirely under `$CI` / headless**
-so it never triggers downloads on a throwaway runner. First install on a new
-machine needs one Neovim restart for the servers to attach.
+prepends `mason/bin` to PATH. It is **skipped entirely under `$CI` and
+headless**, so it never downloads on a throwaway runner. A new machine needs one
+Neovim restart for the servers to attach.
 
 ## Language Servers
 
-All enabled via `vim.lsp.enable()` in init.lua. Mason keeps the binaries
-installed; `ruby_lsp` / `standardrb` come from the project bundle.
-
-| Server | Language | Notes |
-|--------|----------|-------|
-| `vtsls` | TypeScript / JavaScript | `autoUseWorkspaceTsdk = true` for monorepo path aliases; inlay hints (param names, var types, return types) |
-| `ruby_lsp` | Ruby | `formatter = "auto"` |
-| `standardrb` | Ruby | Runs alongside ruby_lsp |
-| `gopls` | Go | `usePlaceholders`, `completeUnimported`, `unusedparams` |
+| Server | Where | Notes |
+|--------|-------|-------|
+| `ruby_lsp` | Ruby | `formatter = "auto"` and `linters = {"rubocop"}`: the bundle's RuboCop formats and reports |
+| `vtsls` | JavaScript, TypeScript before 7 | Navigation and completion. Where a `.flowconfig` exists, `javascript.validate.enable = false`, so Flow annotations aren't flagged. Skips TypeScript 7 roots |
+| `tsc` | TypeScript 7 | TypeScript 7's own server (`node_modules/.bin/tsc --lsp --stdio`). Attaches only where `node_modules/typescript` is 7 or later (`editor.lsp.native_ts`) |
+| `bashls` | zdots | `sh`, `bash` and `bats`; runs shellcheck with `--external-sources` |
+| `gopls` | Go | `staticcheck`, `unusedparams`, `shadow`, `nilness`, `unusedwrite`; inlay hints |
+| `yamlls` | YAML | SchemaStore on; Buildkite's schema for `.buildkite/*.yml` |
+| `marksman` | Markdown | links and headings |
 | `lua_ls` | Lua | `globals = {"vim"}`, `checkThirdParty = false` |
-| `basedpyright` | Python | Default config |
-| `yamlls` | YAML | `keyOrdering = false` |
-| `terraformls` | Terraform | Default config |
-| `sqls` | SQL | Connects to `phalanxduel_dev` postgres (127.0.0.1:5432); useful for Drizzle migrations |
 
-### Monorepo note (vtsls)
-
-Open Neovim from the monorepo root so `autoUseWorkspaceTsdk` resolves to the
-workspace `tsconfig.base.json`. The `@phalanxduel/shared` and `@phalanxduel/engine`
-path aliases then work without extra config.
+zsh has no server: bash-language-server and shellcheck don't speak zsh.
+`zsh -n` lints it instead.
 
 ## Completion
 
@@ -64,54 +64,62 @@ path aliases then work without extra config.
 | `<leader>cd` | Diagnostic float (current line) |
 | `<leader>ih` | Toggle inlay hints (any LSP supporting `textDocument/inlayHint`: vtsls, gopls, ruby_lsp …) |
 
-## Formatters (conform.nvim, on save)
+## Formatters (conform.nvim)
 
-| Filetype | Formatter(s) | Notes |
-|----------|-------------|-------|
-| Lua | `stylua` | |
-| Ruby | `standardrb` → `rubocop` | `stop_after_first` |
-| Go | `goimports` then `gofmt` | Both run in sequence |
-| JavaScript | `prettierd` → `prettier` | `stop_after_first` |
-| TypeScript | `prettierd` → `prettier` | `stop_after_first` |
-| JavaScriptReact | `prettierd` → `prettier` | `stop_after_first` |
-| TypeScriptReact | `prettierd` → `prettier` | `stop_after_first` |
-| JSON | `prettierd` → `prettier` | `stop_after_first` |
-| JSONC | `prettierd` → `prettier` | `stop_after_first` |
-| YAML | `prettierd` → `prettier` | `stop_after_first` |
+| Filetype | Formatter | On save |
+|----------|-----------|---------|
+| Lua | `stylua` | yes |
+| Ruby | ruby_lsp (the bundle's RuboCop) | yes, 3000 ms |
+| Go | `goimports`, then `gofmt` | yes |
+| JS, TS, JSX, TSX, JSON, JSONC, YAML, CSS, SCSS, GraphQL | `prettierd`, else `prettier` | only where the project has a Prettier config |
+| sh, bash, bats | `shfmt` (reads `.editorconfig`) | no: zdots isn't shfmt-clean yet |
 
-Format-on-save timeout: 1000 ms; LSP fallback enabled.
+Others get the LSP's formatter as a fallback. The save timeout is 500 ms.
 
-Format manually:
-- `<leader>f` (normal or visual selection) invokes `conform.format()`.
-- `:Format [formatter]` runs the buffer's default formatter or an explicit formatter by name (e.g. `:Format prettier`, `:Format stylua`), with `<Tab>` completion across configured formatters. Use `:Format!` for synchronous execution.
-- `:Prettier` (and `:Prettier!`) runs `prettierd`/`prettier` directly on the buffer or visual range.
-- `:ConformInfo` displays active and configured formatters.
+- `<leader>f` (normal or visual) runs `conform.format()`.
+- `:Format [formatter]` runs the default or a named formatter, with completion. `:Format!` runs it synchronously.
+- `:Prettier` (and `:Prettier!`) runs `prettierd`/`prettier` on any buffer.
+- `:FormatToggle` turns format on save off and on; `:FormatToggle!` does it for the buffer only.
+- `:ConformInfo` shows the active formatters.
 
 ## Linters (nvim-lint)
 
-| Filetype | Linter(s) |
-|----------|----------|
-| Lua | `selene` |
-| Ruby | `rubocop` |
-| Go | `golangcilint` |
-| JavaScript | `eslint_d` → `eslint` |
-| TypeScript | `eslint_d` → `eslint` |
-| JavaScriptReact | `eslint_d` |
-| TypeScriptReact | `eslint_d` |
+A linter runs only when its tool is there for the buffer's project
+(`editor.linting.runnable`). A missing tool is skipped, never an error.
+
+| Filetype | Linter | Runs when |
+|----------|--------|-----------|
+| Lua | `selene` | the project has `selene.toml` |
+| zsh | `zsh -n` | always |
+| HAML | `haml-lint` (`bundle exec`, JSON reporter) | the bundle has `haml_lint` |
+| Go | `golangci-lint` | it's installed |
+| JS, JSX | `eslint` | `node_modules/.bin/eslint` exists |
+| CSS, SCSS | `stylelint` | `node_modules/.bin/stylelint` exists |
+| YAML | `actionlint` | the file is under `.github/workflows/` |
+
+RuboCop is reported by ruby_lsp and shellcheck by bashls, so neither runs twice.
+
+## Tests (neotest)
+
+| Adapter | Project | Runs |
+|---------|---------|------|
+| `neotest-minitest` | Rails apps | `bundle exec ruby -Itest <file>` |
+| `neotest-rspec` | zdots, gems | `bundle exec rspec` |
+| `neotest-go` | Go | `go test -v -race`, table tests |
+
+The adapters read test files with treesitter, so the Ruby parser is installed.
+Ruby still highlights with its regex syntax (see Plugins, Treesitter).
 
 ## Debugging (DAP)
 
-| Language | Adapter | Configs |
-|----------|---------|---------|
-| Go | `nvim-dap-go` (delve) | default |
-| Ruby | `nvim-dap-ruby` | default |
-| JS / TS / JSX / TSX | `nvim-dap-vscode-js` + `js-debug-adapter` (Mason) | tsx server launch, process attach, Vitest debug |
-
-JS/TS DAP configs are registered for `javascript`, `typescript`, `javascriptreact`, `typescriptreact`. On `<leader>dc` a picker lists the three configs. The adapter binary is installed by Mason at `~/.local/share/nvim/mason/packages/js-debug-adapter/`.
+| Language | Adapter |
+|----------|---------|
+| Go | `nvim-dap-go` (delve, from the Brewfile) |
+| Ruby | `nvim-dap-ruby` (`rdbg` from the bundle) |
 
 ## CLI Tooling
 
-Formatters, linters, and DAP adapters (`stylua`, `selene`, `goimports`, `golangci-lint`, `debugpy`, …) come from the zdots Brewfile / mise and resolve from PATH — Neovim (nvim-lint, conform) invokes them but does not manage them. `test/lint.sh` runs `luacheck` + `stylua --check` + `selene` (config: `selene.toml` + `vim.yml` std lib) and is what CI (`.github/workflows/lint.yml`) and `.pre-commit-config.yaml` enforce.
+Formatters, linters, and DAP adapters (`stylua`, `selene`, `goimports`, `golangci-lint`, `delve`, …) come from the zdots Brewfile or mise and resolve from PATH — Neovim (nvim-lint, conform) invokes them but does not manage them. `test/lint.sh` runs `luacheck` + `stylua --check` + `selene` (config: `selene.toml` + `vim.yml` std lib) and is what CI (`.github/workflows/lint.yml`) and `.pre-commit-config.yaml` enforce.
 
 ## vdots CLI tooling
 

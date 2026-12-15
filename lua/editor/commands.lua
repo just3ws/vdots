@@ -138,7 +138,7 @@ cmd("Format", function(opts)
   else
     conform.format {
       async = async,
-      lsp_fallback = true,
+      lsp_format = "fallback",
       range = range,
     }
   end
@@ -169,10 +169,9 @@ end, {
       "prettier",
       "prettierd",
       "stylua",
-      "rubocop",
+      "shfmt",
       "gofmt",
       "goimports",
-      "eslint_d",
     } do
       add(name)
     end

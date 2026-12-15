@@ -10,18 +10,16 @@
 
 local M = {}
 
--- Mason package names (not lspconfig names). Mirrors the vim.lsp.enable{} list
--- in init.lua, minus ruby_lsp / standardrb which are per-project bundler gems.
+-- Mason package names (not lspconfig names). Mirrors editor.lsp.servers, minus
+-- ruby_lsp (the project's bundle) and tsc (TypeScript 7's own server, in the
+-- project's node_modules).
 M.servers = {
   "lua-language-server",
   "gopls",
-  "basedpyright",
   "yaml-language-server",
-  "terraform-ls",
-  "marksman", -- markdown LSP — handy when editing the read-aloud docs
-  "vtsls", -- TypeScript/JavaScript LSP (monorepo-aware)
-  "sqls", -- SQL LSP — Drizzle migrations + raw .sql files
-  "js-debug-adapter", -- DAP adapter for Node/Vitest debugging
+  "bash-language-server", -- zdots's bash and bats; runs shellcheck from the Brewfile
+  "marksman", -- Markdown, everywhere
+  "vtsls", -- JavaScript and TypeScript before 7
 }
 
 function M.setup()

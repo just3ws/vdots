@@ -84,7 +84,8 @@ All plugins are declared via `vim.pack.add()` in `init.lua`. Configuration lives
 | Plugin | Role |
 |--------|------|
 | `nvim-neotest/neotest` | Test runner framework |
-| `olimorris/neotest-rspec` | RSpec adapter (runs via `bundle exec rspec`) |
+| `zidhuss/neotest-minitest` | Minitest adapter for Rails apps (`bundle exec ruby -Itest`) |
+| `olimorris/neotest-rspec` | RSpec adapter for zdots (runs via `bundle exec rspec`) |
 | `nvim-neotest/neotest-go` | Go adapter (race detection, test tables) |
 | `nvim-neotest/nvim-nio` | Async I/O library (neotest dependency) |
 | `antoinemadec/FixCursorHold.nvim` | CursorHold performance fix |

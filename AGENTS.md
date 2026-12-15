@@ -81,7 +81,7 @@ Use these from repo root:
 
 **Tool sources — one per tool.** Mason (`lua/editor/mason.lua`) owns tools used
 *only* inside Neovim: the LSP servers. Everything the shell or CI also runs —
-stylua, selene, luacheck, shellcheck, shfmt, prettier(d), rubocop, standardrb —
+stylua, selene, luacheck, shellcheck, shfmt, prettier(d), goimports, golangci-lint, delve —
 comes from the zdots Brewfile. Don't add a lint/format tool to Mason, and don't
 add an LSP server to the Brewfile. Mason is skipped entirely under `$CI` / when
 headless.
