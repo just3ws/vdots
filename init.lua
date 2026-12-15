@@ -66,6 +66,8 @@ vim.pack.add {
   { src = "https://github.com/nvim-lua/plenary.nvim" },
   -- Release tag so blink downloads its prebuilt Rust fuzzy lib (no cargo).
   { src = "https://github.com/saghen/blink.cmp", version = vim.version.range "1.*" },
+  -- Aligned TSV and CSV tables
+  { src = "https://github.com/hat0uma/csvview.nvim" },
   -- Minitest runner (Rails)
   { src = "https://github.com/zidhuss/neotest-minitest" },
 }
@@ -269,3 +271,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 require("editor.lsp").setup() -- servers for Rails, TypeScript, shell, Go and Markdown
+
+-- Last: the machine's work-extension layer (zdots-work), if there is one.
+require("editor.workext").load()

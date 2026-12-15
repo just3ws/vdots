@@ -15,6 +15,7 @@ All plugins are declared via `vim.pack.add()` in `init.lua`. Configuration lives
 | `lukas-reineke/indent-blankline.nvim` | Indent guides (present in `vim.pack.add` but config is commented out) |
 | `j-hui/fidget.nvim` | LSP progress spinner (avoids overlapping nvim-tree) |
 | `MeanderingProgrammer/render-markdown.nvim` | Renders markdown and CodeCompanion buffers in-editor |
+| `hat0uma/csvview.nvim` | TSV and CSV as aligned tables with a pinned header (on by `FileType`; `<Tab>`/`<S-Tab>` jump fields, `if`/`af` select one). Files over the bigfile limit stay plain |
 | `folke/which-key.nvim` | Keymap popup after 300 ms delay on `<leader>` |
 | `folke/trouble.nvim` | Diagnostics panel, quickfix, loclist |
 | `lewis6991/gitsigns.nvim` | Inline blame, hunk navigation/staging |

@@ -12,8 +12,9 @@ vdots is a single-repo Lua configuration for Neovim 0.12+. All modules live unde
 4. **Snacks + theme** — snacks setup, `colorscheme kanagawa` (Lotus in light, Wave in dark), `ui.kanagawa` highlight overrides, lualine, diagnostics, native treesitter
 5. **Mason** — `require("editor.mason").setup()` (editor-only LSP servers; skipped headless/CI) — runs before LSP enable so `mason/bin` is on PATH
 6. **Plugin setup** — `require("plugins").setup_all()` configures every vim.pack plugin and binds its keymaps
-7. **LSP wiring** — `LspAttach` autocmd, per-server `vim.lsp.config()`, then `vim.lsp.enable()`
+7. **LSP wiring** — `LspAttach` autocmd, then `require("editor.lsp").setup()` (per-server `vim.lsp.config()`, then `vim.lsp.enable()`)
 8. **User commands** — `:PackSync`, `:VdotsRead*`, `:VdotsRecentMarkdown`
+9. **Work extension** — `require("editor.workext").load()`, last (see zdots Integration)
 
 ## Module Layout
 
@@ -27,7 +28,11 @@ lua/
     keymaps/init.lua        All non-plugin keymaps (module dir; require "editor.keymaps")
     autocmds.lua            Autocommands: resize, cursor restore, whitespace cleanup, yank mirror
     commands.lua            User commands: :Reload, :Vimrc*, :Zshenv*, :ZdotsIngest, :VdotsRead*
+    lsp.lua                 Language servers: configs, TypeScript 7 and Flow root predicates
+    formatting.lua          conform: formatters, format on save, :FormatToggle
+    linting.lua             nvim-lint: linters, runnable() checks, haml-lint parser
     mason.lua               Editor-only LSP servers via Mason (see LSP-and-Tooling)
+    workext.lua             Loads the machine's work-extension layer (zdots-work)
     mdfiles.lua             Markdown-file predicate for the dashboard Recent Markdown list
     explorer.lua            nvim-tree NERDTree-style mappings
     search.lua              Native rg grep → quickfix (:Rg, <leader>ff)
@@ -67,6 +72,15 @@ after/
 | `M.ztask(subcmd)` | `ztask <subcmd> --json` | Task list for `<leader>zt` picker |
 | `M.hydrate_context(file)` | `pi-ctx-hydrate --file --brief` | Context blob injected into CodeCompanion chat |
 | `M.ingest_buffer(bufnr)` | `zdots-ctx capture --file` | Feed current buffer into the Knowledge Layer |
+
+### Work Extension
+
+zdots sources `${ZDOTS_WORK_EXT:-~/.config/zdots-work}/init.zsh` (`conf.d/31-work-ext.zsh`).
+vdots mirrors it: `editor.workext` puts `<ext>/nvim` on the runtimepath and runs
+`<ext>/nvim/init.lua` after every plugin is set up. Employer wiring (its own
+linters, servers or filetypes) lives there, never in this public repo. It can
+add to `editor.linting.requires` and `lint.linters_by_ft`. No folder, as on a
+personal machine, is a silent no-op.
 
 ## Control-plane CLI (`bin/`)
 

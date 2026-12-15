@@ -126,7 +126,8 @@ function M.setup()
   local lint = require "lint"
   lint.linters.haml_lint = haml_lint()
   lint.linters_by_ft = M.by_ft
-  vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost" }, {
+  -- FileType, not BufReadPost: on a read, filetype detection runs after BufReadPost.
+  vim.api.nvim_create_autocmd({ "FileType", "BufWritePost" }, {
     group = vim.api.nvim_create_augroup("lint", { clear = true }),
     callback = function(args)
       local names = lint.linters_by_ft[vim.bo[args.buf].filetype]

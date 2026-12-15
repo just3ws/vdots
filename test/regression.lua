@@ -359,6 +359,16 @@ test("Linters match the work: zsh -n, haml-lint; RuboCop stays in ruby_lsp", fun
   assert_true(require("lint").linters.haml_lint ~= nil, "haml_lint defined")
 end)
 
+test("Linting starts on FileType, when the filetype is known, not BufReadPost", function()
+  local events = {}
+  for _, au in ipairs(vim.api.nvim_get_autocmds { group = "lint" }) do
+    events[au.event] = true
+  end
+  assert_true(events.FileType, "FileType")
+  assert_true(events.BufWritePost, "BufWritePost")
+  assert_true(not events.BufReadPost, "not BufReadPost: filetype detection hasn't run yet")
+end)
+
 test("A linter whose tool is missing is skipped, not an error", function()
   local names = require("editor.linting").runnable({ "zsh", "no-such-linter-xyz" }, vim.fn.getcwd())
   assert_eq(table.concat(names, ","), "zsh", "only runnable linters")
@@ -793,6 +803,37 @@ end)
 -- ============================================================================
 -- SECTION 9: Autocommands
 -- ============================================================================
+print "\n[Work extension and tables]"
+
+test("The work-extension layer follows zdots: ZDOTS_WORK_EXT, else ~/.config/zdots-work", function()
+  local ext = require "editor.workext"
+  assert_eq(ext.dir { ZDOTS_WORK_EXT = "/x/ext", HOME = "/h" }, "/x/ext/nvim", "env wins")
+  assert_eq(ext.dir { HOME = "/h" }, "/h/.config/zdots-work/nvim", "default")
+end)
+
+test("A work-extension init.lua loads and its folder joins the runtimepath", function()
+  local root = vim.fn.tempname()
+  vim.fn.mkdir(root .. "/nvim/lua", "p")
+  vim.fn.writefile({ "vim.g.workext_loaded = 'yes'" }, root .. "/nvim/init.lua")
+  local loaded = require("editor.workext").load { ZDOTS_WORK_EXT = root, HOME = "/h" }
+  assert_true(loaded, "load() reports it loaded")
+  assert_eq(vim.g.workext_loaded, "yes", "init.lua ran")
+  assert_true(vim.tbl_contains(vim.opt.runtimepath:get(), root .. "/nvim"), "on the runtimepath")
+end)
+
+test("No work-extension folder is a silent no-op (a personal machine)", function()
+  assert_true(
+    not require("editor.workext").load { ZDOTS_WORK_EXT = vim.fn.tempname(), HOME = "/h" },
+    "nothing loaded"
+  )
+end)
+
+test("TSV and CSV open as aligned tables (csvview)", function()
+  assert_true(pcall(require, "csvview"), "csvview.nvim installed")
+  local au = vim.api.nvim_get_autocmds { group = "CsvView", event = "FileType" }
+  assert_true(#au > 0, "FileType autocmd enables it")
+end)
+
 print "\n[Autocommands]"
 
 test("Augroup 'vimrc' exists", function()

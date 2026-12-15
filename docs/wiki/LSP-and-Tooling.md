@@ -7,7 +7,7 @@ Ruby with RSpec), Go, and Markdown everywhere. Tooling for other stacks is gone.
 Servers are set in `lua/editor/lsp.lua` with `vim.lsp.config()` and enabled
 with `vim.lsp.enable()`. Completion is blink.cmp. conform.nvim formats
 (`lua/editor/formatting.lua`); nvim-lint lints (`lua/editor/linting.lua`) on
-`BufReadPost` and `BufWritePost`.
+`FileType` (when a file opens) and `BufWritePost`.
 
 ## Tool Sources: One per Tool
 
