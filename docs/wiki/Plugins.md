@@ -47,7 +47,7 @@ All plugins are declared via `vim.pack.add()` in `init.lua`. Configuration lives
 
 | Plugin | Role |
 |--------|------|
-| `nvim-treesitter/nvim-treesitter` | Core parser (`:TSUpdate`); ensures yaml, css, html, js, ts, tsx, svelte, vue, scss, latex, norg, typst, regex |
+| `nvim-treesitter/nvim-treesitter` (main) | Installs the parsers and queries Neovim doesn't bundle (`:TSUpdate`); the list is `editor.treesitter.parsers`. Ruby stays on regex syntax for vim-ruby, vim-rails and vim-endwise. Highlighting is Neovim's own |
 | `nvim-treesitter/nvim-treesitter-context` | Sticky context header (max 2 lines) |
 | `nvim-treesitter/nvim-treesitter-textobjects` | `af`/`if`, `ac`/`ic`, `ab`/`ib`, `]m`/`[m` motions |
 | `windwp/nvim-ts-autotag` | Auto-close/rename HTML/JSX tags |

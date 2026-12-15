@@ -44,6 +44,7 @@ vim.pack.add {
   { src = "https://github.com/tpope/vim-fugitive" },
   { src = "https://github.com/sindrets/diffview.nvim" },
   { src = "https://github.com/tpope/vim-rhubarb" },
+  { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
   { src = "https://github.com/nvim-treesitter/nvim-treesitter-context" },
   { src = "https://github.com/nvim-treesitter/nvim-treesitter-textobjects" },
   { src = "https://github.com/windwp/nvim-ts-autotag" },

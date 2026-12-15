@@ -32,7 +32,7 @@ lua/
     explorer.lua            nvim-tree NERDTree-style mappings
     search.lua              Native rg grep → quickfix (:Rg, <leader>ff)
     telescope.lua           Telescope defaults
-    treesitter.lua          Native TS highlighting (vim.treesitter.start) + textobjects
+    treesitter.lua          Native TS highlighting (vim.treesitter.start), parser install, textobjects
   vdots/
     readaloud/              Markdown read-aloud plugin + publish pipeline
                             (see wiki: Read-Aloud). parse / frontmatter /

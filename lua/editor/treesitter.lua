@@ -1,8 +1,54 @@
 local M = {}
 
+-- Parsers Neovim doesn't bundle, installed by nvim-treesitter (main branch: an
+-- installer and its queries, nothing more). Bundled: c, lua, markdown,
+-- markdown_inline, query, vim, vimdoc. These cover the languages I edit and what
+-- render-markdown, snacks and codecompanion parse inside Markdown. Not ruby:
+-- vim-ruby, vim-rails and vim-endwise read the regex syntax a parser would turn off.
+M.parsers = {
+  "bash",
+  "css",
+  "diff",
+  "dockerfile",
+  "go",
+  "gomod",
+  "hcl",
+  "html",
+  "javascript",
+  "json",
+  "latex",
+  "python",
+  "regex",
+  "scss",
+  "sql",
+  "svelte",
+  "terraform",
+  "toml",
+  "tsx",
+  "typescript",
+  "typst",
+  "vue",
+  "yaml",
+}
+
+---Install any missing parser in M.parsers (async; already-installed ones are
+---skipped). Needs a UI: headless and CI runs never download.
+---@return boolean started
+function M.install()
+  if vim.env.CI or #vim.api.nvim_list_uis() == 0 then
+    return false
+  end
+  local ok, ts = pcall(require, "nvim-treesitter")
+  if not ok then
+    return false
+  end
+  ts.install(M.parsers)
+  return true
+end
+
 ---Initialize native treesitter and apply Kanagawa Wave highlight overrides.
 function M.setup()
-  -- Neovim 0.12+ has built-in treesitter support.
+  -- Neovim 0.12+ highlights natively; nvim-treesitter (main) only installs parsers and queries.
   -- Highlighting is enabled by default for many languages.
   -- For others, we can enable it via autocmd or globally.
 
@@ -56,6 +102,7 @@ function M.setup()
     }
   end
 
+  M.install()
   M.highlights()
 end
 

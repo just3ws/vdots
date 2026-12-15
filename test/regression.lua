@@ -288,6 +288,29 @@ test("Treesitter parsers available: markdown", function()
   assert_true(ok, "markdown parser should be available")
 end)
 
+test("nvim-treesitter (main) loads: it installs the parsers Neovim doesn't bundle", function()
+  local ok = pcall(require, "nvim-treesitter")
+  assert_true(ok, "nvim-treesitter should load")
+end)
+
+test("Parser list covers what plugins' health checks need", function()
+  local wanted = { "yaml", "html", "latex", "regex", "css", "javascript", "tsx", "typescript" }
+  local have = {}
+  for _, lang in ipairs(require("editor.treesitter").parsers) do
+    have[lang] = true
+  end
+  for _, lang in ipairs(wanted) do
+    assert_true(have[lang], lang .. " should be in editor.treesitter.parsers")
+  end
+end)
+
+test("Parser install is skipped headless (no UI, no downloads)", function()
+  assert_true(
+    require("editor.treesitter").install() == false,
+    "install() should return false with no UI"
+  )
+end)
+
 -- ============================================================================
 -- SECTION 5: Telescope / Snacks
 -- ============================================================================

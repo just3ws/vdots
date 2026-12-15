@@ -99,6 +99,10 @@ line-level — they are complementary, not overlapping.
 **Why:** `nvim-treesitter` was archived in April 2026. Neovim 0.12+ provides native treesitter support and bundled parsers.
 **Fix:** Removed archived plugin, enabled native highlighting, and updated extensions to 0.12 compatible versions.
 **Commit:** `feat(treesitter): migrate to native neovim 0.12 support`
+**Correction (2026-12-15):** nvim-treesitter wasn't archived. Its `main` branch is the 0.12+ rewrite and is active
+(pushed 2026-12-12). Without it, only Neovim's bundled parsers were installed, and `:checkhealth` flagged yaml,
+html, latex, regex, css, js and tsx as missing. vdots installs them again through nvim-treesitter `main`
+(`editor.treesitter.parsers`); highlighting stays native.
 
 ### [x] H-4: Remove CursorHold auto-diagnostic float
 
