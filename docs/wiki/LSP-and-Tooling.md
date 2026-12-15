@@ -23,6 +23,19 @@ prepends `mason/bin` to PATH. It is **skipped entirely under `$CI` and
 headless**, so it never downloads on a throwaway runner. A new machine needs one
 Neovim restart for the servers to attach.
 
+## Trusted Projects
+
+Opening a file must not run a cloned repo's code. Tools that load code from the
+project wait until its root is trusted: `bundle exec` linters (haml-lint),
+`node_modules/.bin` linters (eslint, stylelint), ruby-lsp (it builds a bundle
+from the project's Gemfile), `tsc --lsp` and vtsls's workspace TypeScript.
+Global tools (zsh -n, selene, actionlint) run anywhere.
+
+Trusted: this config, the zdots repo, roots added with `:VdotsTrust [dir]`
+(kept in `stdpath("state")/vdots/trusted-roots`; `:VdotsUntrust` removes one),
+and roots the work-extension layer adds with `require("editor.trust").allow()`.
+Trust covers a root and everything under it, on a path boundary.
+
 ## Language Servers
 
 | Server | Where | Notes |

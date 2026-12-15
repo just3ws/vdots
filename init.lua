@@ -77,6 +77,7 @@ require "filetypes" -- Custom filetype mappings
 require "editor.keymaps" -- Global keybindings
 require "editor.autocmds" -- Event hooks
 require "editor.commands" -- :Commands
+require("editor.trust").setup() -- :VdotsTrust; which roots may run their own tools
 require("editor.llm").setup() -- 🦙 Local-LLM (ai-query) buffer/selection pipe
 require("editor.usage").setup() -- 📊 Friction/rage telemetry → :NvimUsage
 require("editor.errors").setup() -- 🪲 All-errors log with diagnostic context → :NvimErrors

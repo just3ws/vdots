@@ -23,6 +23,10 @@ local function exists(path)
   return vim.uv.fs_stat(path) ~= nil
 end
 
+local function trusted(root)
+  return require("editor.trust").trusted(root)
+end
+
 local function bundles(root, gem)
   local ok, lines = pcall(vim.fn.readfile, root .. "/Gemfile.lock")
   return ok
@@ -37,14 +41,15 @@ M.requires = {
   selene = function(root)
     return exists(root .. "/selene.toml")
   end,
+  -- Project-local: they load the project's code, so the root must be trusted.
   haml_lint = function(root)
-    return vim.fn.executable "bundle" == 1 and bundles(root, "haml_lint")
+    return trusted(root) and vim.fn.executable "bundle" == 1 and bundles(root, "haml_lint")
   end,
   eslint = function(root)
-    return exists(root .. "/node_modules/.bin/eslint")
+    return trusted(root) and exists(root .. "/node_modules/.bin/eslint")
   end,
   stylelint = function(root)
-    return exists(root .. "/node_modules/.bin/stylelint")
+    return trusted(root) and exists(root .. "/node_modules/.bin/stylelint")
   end,
   actionlint = function(_, path)
     return vim.fn.executable "actionlint" == 1 and (path or ""):find "/%.github/workflows/" ~= nil

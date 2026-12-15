@@ -33,6 +33,7 @@ lua/
     linting.lua             nvim-lint: linters, runnable() checks, haml-lint parser
     mason.lua               Editor-only LSP servers via Mason (see LSP-and-Tooling)
     workext.lua             Loads the machine's work-extension layer (zdots-work)
+    trust.lua               Which project roots may run their own tools (:VdotsTrust)
     mdfiles.lua             Markdown-file predicate for the dashboard Recent Markdown list
     explorer.lua            nvim-tree NERDTree-style mappings
     search.lua              Native rg grep → quickfix (:Rg, <leader>ff)

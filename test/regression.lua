@@ -828,6 +828,41 @@ test("No work-extension folder is a silent no-op (a personal machine)", function
   )
 end)
 
+test("Trust is per project root, on a path boundary", function()
+  local trust = require "editor.trust"
+  local list = { "/u/dev/app", "/u/.config/zsh" }
+  assert_true(trust.is_trusted("/u/dev/app", list), "the root itself")
+  assert_true(trust.is_trusted("/u/dev/app/engines/x", list), "inside it")
+  assert_true(not trust.is_trusted("/u/dev/app-evil", list), "a sibling sharing the prefix")
+  assert_true(not trust.is_trusted("/u/dev/other", list), "another repo")
+  assert_true(not trust.is_trusted(nil, list), "no root")
+end)
+
+test("A trusted root is remembered in the state file; untrust forgets it", function()
+  local trust = require "editor.trust"
+  local file = vim.fn.tempname()
+  trust.add("/u/dev/app", file)
+  assert_true(vim.tbl_contains(trust.read(file), "/u/dev/app"), "added")
+  trust.remove("/u/dev/app", file)
+  assert_true(not vim.tbl_contains(trust.read(file), "/u/dev/app"), "removed")
+end)
+
+test("Project-local tools wait for trust: bundle exec, node_modules, ruby_lsp, tsc", function()
+  local linting = require "editor.linting"
+  local root = vim.fn.tempname()
+  vim.fn.mkdir(root .. "/node_modules/.bin", "p")
+  vim.fn.writefile({ "    haml_lint (0.78.0)" }, root .. "/Gemfile.lock")
+  vim.fn.writefile({ "" }, root .. "/node_modules/.bin/eslint")
+  local names = linting.runnable({ "haml_lint", "eslint", "zsh" }, root, root .. "/a.haml")
+  assert_eq(table.concat(names, ","), "zsh", "untrusted root: only global tools")
+  assert_true(require("editor.lsp").configs.ruby_lsp.root_dir ~= nil, "ruby_lsp checks trust")
+end)
+
+test(":VdotsTrust and :VdotsUntrust exist", function()
+  local cmds = vim.api.nvim_get_commands {}
+  assert_true(cmds.VdotsTrust ~= nil and cmds.VdotsUntrust ~= nil, "commands")
+end)
+
 test("TSV and CSV open as aligned tables (csvview)", function()
   assert_true(pcall(require, "csvview"), "csvview.nvim installed")
   local au = vim.api.nvim_get_autocmds { group = "CsvView", event = "FileType" }

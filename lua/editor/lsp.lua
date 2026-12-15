@@ -55,6 +55,10 @@ function M.flow_root(root)
   return vim.uv.fs_stat(root .. "/.flowconfig") ~= nil
 end
 
+local function trusted(root)
+  return require("editor.trust").trusted(root)
+end
+
 local JS_ROOT_MARKERS =
   { "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb", "bun.lock", ".git" }
 
@@ -87,7 +91,16 @@ M.configs = {
     },
   },
   -- formatter "auto" picks RuboCop from the project's bundle (pinned there).
-  ruby_lsp = { init_options = { formatter = "auto", linters = { "rubocop" } } },
+  -- ruby-lsp builds a bundle from the project's Gemfile, so the root must be trusted.
+  ruby_lsp = {
+    init_options = { formatter = "auto", linters = { "rubocop" } },
+    root_dir = function(bufnr, on_dir)
+      local root = vim.fs.root(bufnr, { "Gemfile", ".git" })
+      if trusted(root) then
+        on_dir(root)
+      end
+    end,
+  },
   bashls = {
     filetypes = { "bash", "sh", "bats" },
     settings = { bashIde = { shellcheckArguments = "--external-sources" } },
@@ -114,10 +127,16 @@ M.configs = {
       end
     end,
     on_init = function(client)
-      if client.root_dir and M.flow_root(client.root_dir) then
-        client.settings = vim.tbl_deep_extend("force", client.settings or {}, {
-          javascript = { validate = { enable = false } },
-        })
+      local root = client.root_dir
+      local extra = {}
+      if root and M.flow_root(root) then
+        extra.javascript = { validate = { enable = false } }
+      end
+      if trusted(root) then
+        extra.vtsls = { autoUseWorkspaceTsdk = true }
+      end
+      if next(extra) then
+        client.settings = vim.tbl_deep_extend("force", client.settings or {}, extra)
         client:notify("workspace/didChangeConfiguration", { settings = client.settings })
       end
     end,
@@ -129,13 +148,14 @@ M.configs = {
           returnTypes = { enabled = true },
         },
       },
-      vtsls = { autoUseWorkspaceTsdk = true },
+      -- The workspace's TypeScript is the project's code: on only in trusted roots (on_init).
+      vtsls = { autoUseWorkspaceTsdk = false },
     },
   },
   tsc = {
     root_dir = function(bufnr, on_dir)
       local root = js_root(bufnr)
-      if M.native_ts(root) then
+      if M.native_ts(root) and trusted(root) then
         on_dir(root)
       end
     end,
