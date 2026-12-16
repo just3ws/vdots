@@ -28,6 +28,7 @@ function M.load(env)
     return false
   end
   vim.opt.runtimepath:append(dir)
+  M.loaded = dir
   local init = dir .. "/init.lua"
   if vim.uv.fs_stat(init) then
     local ok, err = pcall(dofile, init)

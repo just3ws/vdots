@@ -8,7 +8,7 @@ LSP, Treesitter, Snacks.nvim dashboard, Conform formatting, Nvim-Tree
 with full NERDTree muscle-memory compatibility, and zdots platform bridging.
 
 1. Startup Dashboard & Plugin Guide               |vdots-dashboard|
-2. Code Formatting & Prettier                     |vdots-format|
+2. Formatting, Linting & Trust                    |vdots-format|
 3. File Explorer & NERDTree Parity                |vdots-explorer|
 4. Search & Finder Commands                       |vdots-search|
 5. Commands Summary                               |vdots-commands|
@@ -55,34 +55,54 @@ CLI Tooling:
         See |vdots-update(1)|.
 
 ==============================================================================
-2. Code Formatting & Prettier                                  *vdots-format*
+2. Formatting, Linting & Trusted Projects                      *vdots-format*
 
-Formatting is managed by |conform.nvim|. Formatting runs automatically on
-save (with a 1000ms timeout and LSP fallback) and can be triggered on demand
-via keymaps or Ex commands.
+Formatting is managed by |conform.nvim|, linting by nvim-lint. The tool list
+and where each tool comes from: `:checkhealth editor`.
+
+On save:
+        - Lua, Go and the rest format on save.
+        - Shell (sh, bash, bats, zsh) formats on request only, never on save.
+        - Prettier formats on save only where the project configures it (a
+          `.prettierrc` or similar). `:Prettier` still runs anywhere.
+        - Ruby formats through ruby-lsp with the project's bundled RuboCop.
 
 :Format [formatter]                                             *:Format*
         Format the current buffer, or selected range in visual mode.
-        - Without arguments (`:Format`): runs the configured formatter for the
-          current buffer's filetype (e.g. `stylua` for Lua, `rubocop` for
-          Ruby, `prettierd`/`prettier` for JavaScript/TypeScript). Falls back
-          to active LSP if no dedicated formatter is defined.
-        - With argument (`:Format <name>`): runs the specified formatter by
-          name (e.g. `:Format prettier`, `:Format stylua`). Supports <Tab>
-          completion over all available formatters.
-        - With bang (`:Format!`): executes formatting synchronously.
+        - Without arguments: the filetype's formatters, falling back to LSP.
+        - With an argument (`:Format stylua`): that formatter. <Tab> completes.
+        - With bang (`:Format!`): synchronously.
 
 :Prettier                                                       *:Prettier*
-        Directly invoke Prettier (`prettierd` or `prettier`) on the current
-        buffer or visual selection. Supports `:Prettier!` for synchronous
-        execution.
+        Run Prettier (`prettierd` or `prettier`) on the buffer or selection.
+        `:Prettier!` runs synchronously.
+
+:FormatToggle[!]                                            *:FormatToggle*
+        Turn format on save off or back on. With bang, for this buffer only.
 
 :ConformInfo                                                    *:ConformInfo*
-        Display detailed information about configured and available formatters
-        for the current buffer.
+        The formatters configured and available for the current buffer.
+
+Linting:
+        Linters run when a file opens (on |FileType|) and on save. A linter
+        whose tool isn't there for the project is skipped, not an error.
+
+Trusted projects:                                           *vdots-trust*
+        Tools that load a project's own code (bundle exec, node_modules/.bin,
+        ruby-lsp, TypeScript's `tsc --lsp` and workspace SDK) run only in a
+        trusted root. Global tools run anywhere. This config and zdots are
+        trusted; the work extension can add roots.
+
+:VdotsTrust [dir]                                               *:VdotsTrust*
+        Trust the current project root (or [dir]) and everything under it.
+        Kept in `stdpath("state")/vdots/trusted-roots`. Reopen its files to
+        start its tools.
+
+:VdotsUntrust [dir]                                           *:VdotsUntrust*
+        Stop trusting the current project root (or [dir]).
 
 Keymaps:
-        `<leader>f` in normal or visual mode invokes |conform.nvim| formatting.
+        `<leader>f` in normal or visual mode formats.
 
 ==============================================================================
 3. File Explorer & NERDTree Parity                            *vdots-explorer*
@@ -131,8 +151,8 @@ The configuration provides full shell parity with the `ack` utility and
 `fzf-lua`:
 
 :Fack [query]                                                   *:Fack*
-        Interactive live Ack search via Fzf-Lua. Keymap: `<leader>a` or
-        `<leader>fa` or `<leader>za`.
+        Interactive live Ack search via Fzf-Lua. Keymap: `<leader>fa` or
+        `<leader>za`.
 
 :Fackf [query]                                                  *:Fackf*
         Ack file index finder via Fzf-Lua, respecting `.ackrc` ignore rules.
@@ -148,6 +168,11 @@ Editing & Configuration:
         :Reload                 Source $MYVIMRC
         :Vimrc                  Edit $MYVIMRC (:Svimrc, :Tvimrc, :Vvimrc)
         :Zshenv                 Edit $ZDOTDIR/.zshenv (:Szshenv, :Tzshenv...)
+
+Tooling:
+        :checkhealth editor     Every tool the config calls and its source
+        :VdotsTrust             Let this project run its own tools
+        :FormatToggle[!]        Format on save off/on (! = this buffer)
 
 Platform & Telemetry:
         :ZdotsIngest            Ingest current buffer into zdots context
@@ -180,7 +205,8 @@ Format & Code:
 Search:
         <C-p>                   Telescope find files
         <leader>/               Telescope live grep
-        <leader>a               Fack: Live Ack search via Fzf
+        <leader>fa              Fack: Live Ack search via Fzf
+        <leader>a               Aerial: code outline
         <leader>ff              Fackf: Ack file finder via Fzf
 
 ==============================================================================

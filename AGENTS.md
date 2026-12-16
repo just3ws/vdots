@@ -37,7 +37,11 @@ This repository is a Lua-based Neovim configuration.
 - `init.lua`: bootstrap entrypoint (leader key, `vim.pack.add`, module loading, native LSP wiring).
 - `lua/`: main modules by concern:
   - `lua/editor/` for options, keymaps, commands, autocmds, Telescope, Treesitter, search,
-    `mdfiles.lua` (Markdown-file predicate for the dashboard).
+    `mdfiles.lua` (Markdown-file predicate for the dashboard), and the toolchain:
+    `lsp.lua` (servers), `formatting.lua` (conform), `linting.lua` (nvim-lint),
+    `mason.lua` (servers only), `trust.lua` (which roots may run their own tools),
+    `workext.lua` (the zdots-work layer, loaded last) and `health.lua`
+    (`:checkhealth editor`, every tool and its source).
   - `lua/vdots/readaloud/` — the read-aloud plugin: `parse` (Markdown→speech blocks +
     `parse.document` frontmatter-aware entry), `frontmatter` (enhanced-doc YAML contract),
     `pace` (rate + `[[slnc]]` beats + cues/chapters/VTT), `preview` (rendered vsplit +
@@ -83,7 +87,8 @@ Use these from repo root:
 *only* inside Neovim: the LSP servers. Everything the shell or CI also runs —
 stylua, selene, luacheck, shellcheck, shfmt, prettier(d), goimports, golangci-lint, delve —
 comes from the zdots Brewfile. Don't add a lint/format tool to Mason, and don't
-add an LSP server to the Brewfile. Mason is skipped entirely under `$CI` / when
+add an LSP server to the Brewfile. `:checkhealth editor` lists every tool by
+source and flags a missing one. Mason is skipped entirely under `$CI` / when
 headless.
 
 ## Coding Style & Naming Conventions

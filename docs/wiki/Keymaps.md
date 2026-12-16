@@ -33,6 +33,8 @@ Leader key is `;`. In normal mode `;` is also mapped to `:` (enter command mode)
 | `j` / `k` | Move by visual line (`gj` / `gk`) |
 | `;;` | Select current line (`V`) |
 | `Q` | Disabled (prevents accidental Ex mode) |
+| `<leader>D` | Delete to the black hole register |
+| `<leader>qq` | Quit all |
 
 ## Splits & Tabs
 
@@ -41,6 +43,8 @@ Leader key is `;`. In normal mode `;` is also mapped to `:` (enter command mode)
 | `<C-h/j/k/l>` | Move between splits |
 | `<S-h>` | Previous tab |
 | `<S-l>` | Next tab |
+| `<leader>ww` | Other window |
+| `<leader>wd` | Delete window |
 
 ## Visual Mode
 
@@ -53,8 +57,9 @@ Leader key is `;`. In normal mode `;` is also mapped to `:` (enter command mode)
 
 | Key | Action |
 |-----|--------|
-| `<leader>vr` | Reload config (`:source $MYVIMRC`) |
-| `<leader>ve` | Edit config (`:edit $MYVIMRC`) |
+| `<leader>fc` | Find a config file |
+
+`:Reload` re-sources the config and `:Vimrc` edits it (see Commands).
 
 ## Navigation
 
@@ -64,6 +69,8 @@ Leader key is `;`. In normal mode `;` is also mapped to `:` (enter command mode)
 | `S` | Flash treesitter jump |
 | `-` | Open parent directory (Oil) |
 | `<leader>e` | Toggle nvim-tree sidebar |
+| `<leader>ef` | Reveal the current file in the sidebar |
+| `<leader>er` | Collapse the tree back to the current file |
 | `<leader>a` | Toggle Aerial (code outline) |
 
 ## Search & Pickers (Snacks)
@@ -83,10 +90,25 @@ Leader key is `;`. In normal mode `;` is also mapped to `:` (enter command mode)
 | Key | Action |
 |-----|--------|
 | `<C-p>` | Find files |
-| `<leader>ff` | Grep → quickfix (ripgrep) |
+| `<leader>ff` | Fackf: Ack file finder (Fzf, respects `.ackrc`) |
 | `<leader>fF` | Live grep |
 | `<leader>fb` | Open buffers |
 | `<leader>fh` | Help tags |
+| `<leader>fg` | Live grep |
+| `<leader>fr` | Recent files |
+
+## Search (Ack and Fzf, shell parity)
+
+| Key | Action |
+|-----|--------|
+| `<leader>fa` / `<leader>za` | Fack: live Ack search |
+| `<leader>zf` | Fackf: Ack file finder |
+| `<leader>fA` | Ack straight into quickfix |
+| `<leader>at` | Ack the workspace into Trouble |
+| `<leader>zb` | Fzf: buffers |
+| `<leader>zg` | Fzf: live grep |
+| `<leader>zh` | Fzf: help tags |
+| `<leader>zq` | Fzf: quickfix list |
 
 ## Git
 
@@ -138,6 +160,7 @@ Leader key is `;`. In normal mode `;` is also mapped to `:` (enter command mode)
 | `<leader>cl` | Trouble LSP definitions/references |
 | `<leader>xL` | Trouble location list |
 | `<leader>xQ` | Trouble quickfix |
+| `<leader>xq` | Toggle the quickfix list |
 
 ## Testing (Neotest)
 
@@ -178,9 +201,7 @@ Leader key is `;`. In normal mode `;` is also mapped to `:` (enter command mode)
 
 | Key / Command | Action |
 |---------------|--------|
-| `<leader>zi` | Ingest current buffer into zdots context engine |
-| `<leader>zt` | Open interactive task picker (ztask) |
-| `:ZdotsIngest` | Same as `<leader>zi` |
+| `:ZdotsIngest` | Ingest current buffer into zdots context engine |
 | `:ZdotsStatus` | zdots platform status in a floating window |
 
 ## Todo Comments
@@ -222,6 +243,9 @@ Leader key is `;`. In normal mode `;` is also mapped to `:` (enter command mode)
 | `:Format [formatter]` | Run buffer formatter or specify formatter by name (`:Format!`) |
 | `:Prettier` | Format buffer or visual selection with Prettier (`:Prettier!`) |
 | `:ConformInfo` | Show conform.nvim formatter info |
+| `:FormatToggle` | Format on save off or on (`!` for this buffer only) |
+| `:VdotsTrust` / `:VdotsUntrust` | Let this project run its own tools, or stop |
+| `:checkhealth editor` | Every tool the config calls, by source |
 | `:NERDTree` / `:Explorer` | Open explorer sidebar focused on current file |
 | `:NERDTreeToggle` / `:ExplorerToggle` | Toggle explorer sidebar, focusing current file |
 | `:NERDTreeFind` / `:ExplorerFind` | Reveal and focus current file in explorer sidebar |

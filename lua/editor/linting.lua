@@ -3,7 +3,8 @@
 -- RuboCop runs inside ruby_lsp and shellcheck inside bashls, so neither is here.
 -- Each linter runs only when its tool is there for the buffer's project: a
 -- missing tool is skipped, never an error on every save. The project-local ones
--- (eslint, stylelint) need the project's node_modules installed.
+-- (haml-lint, eslint, stylelint) load the project's code, so they also need the
+-- root trusted (editor.trust, :VdotsTrust).
 
 local M = {}
 
@@ -18,6 +19,9 @@ M.by_ft = {
   scss = { "stylelint" },
   yaml = { "actionlint" },
 }
+
+-- vdots's own list; anything else in lint.linters_by_ft came from the work extension.
+M.defaults = vim.deepcopy(M.by_ft)
 
 local function exists(path)
   return vim.uv.fs_stat(path) ~= nil

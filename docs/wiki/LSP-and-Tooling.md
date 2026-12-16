@@ -23,6 +23,13 @@ prepends `mason/bin` to PATH. It is **skipped entirely under `$CI` and
 headless**, so it never downloads on a throwaway runner. A new machine needs one
 Neovim restart for the servers to attach.
 
+## Checking the Toolchain
+
+`:checkhealth editor` lists every tool the config calls, grouped by where it
+comes from (Brewfile, Go, Mason, the project, the work extension), and warns
+on one that's missing. It reads the lists from `editor.formatting`,
+`editor.linting` and `editor.mason`, so it can't drift from what runs.
+
 ## Trusted Projects
 
 Opening a file must not run a cloned repo's code. Tools that load code from the

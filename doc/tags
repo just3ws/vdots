@@ -7,6 +7,7 @@
 :Fack	vdots.txt	/*:Fack*
 :Fackf	vdots.txt	/*:Fackf*
 :Format	vdots.txt	/*:Format*
+:FormatToggle	vdots.txt	/*:FormatToggle*
 :NERDTree	vdots.txt	/*:NERDTree*
 :NERDTreeFind	vdots.txt	/*:NERDTreeFind*
 :NERDTreeFocus	vdots.txt	/*:NERDTreeFocus*
@@ -26,6 +27,8 @@
 :VdotsReadRefresh	vdots-readaloud.txt	/*:VdotsReadRefresh*
 :VdotsReadStop	vdots-readaloud.txt	/*:VdotsReadStop*
 :VdotsRecentMarkdown	vdots-readaloud.txt	/*:VdotsRecentMarkdown*
+:VdotsTrust	vdots.txt	/*:VdotsTrust*
+:VdotsUntrust	vdots.txt	/*:VdotsUntrust*
 :ZdotsIngest	zdots.txt	/*:ZdotsIngest*
 :Zshenv	zdots.txt	/*:Zshenv*
 vdots	vdots.txt	/*vdots*
@@ -50,6 +53,7 @@ vdots-readaloud-voice	vdots-readaloud.txt	/*vdots-readaloud-voice*
 vdots-readaloud-workflow	vdots-readaloud.txt	/*vdots-readaloud-workflow*
 vdots-readaloud.txt	vdots-readaloud.txt	/*vdots-readaloud.txt*
 vdots-search	vdots.txt	/*vdots-search*
+vdots-trust	vdots.txt	/*vdots-trust*
 vdots.txt	vdots.txt	/*vdots.txt*
 zdots	zdots.txt	/*zdots*
 zdots-ai	zdots.txt	/*zdots-ai*

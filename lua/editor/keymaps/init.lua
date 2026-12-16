@@ -80,13 +80,7 @@ local search = require "editor.search"
 
 local fzf_mod = require "editor.fzf"
 
-vim.keymap.set("n", "<Leader>a", function()
-  if not fzf_mod.ack() then
-    local query = vim.fn.input "Ack> "
-    search.run_ack(query)
-  end
-end, { desc = "Fack: Live Ack search (Fzf)" })
-
+-- <leader>a is Aerial (plugins.lua); live Ack is <leader>fa and <leader>za.
 vim.keymap.set("n", "<Leader>fa", function()
   if not fzf_mod.ack() then
     local query = vim.fn.input "Ack> "
