@@ -335,6 +335,12 @@ test("Ruby formats through ruby_lsp (the project's bundled RuboCop)", function()
   assert_eq(by_ft.ruby, nil, "no conform formatter for ruby")
 end)
 
+test("ruby_lsp detects RuboCop itself (no 'rubocop' add-on)", function()
+  local init = require("editor.lsp").configs.ruby_lsp.init_options
+  assert_eq(init.formatter, "auto", "formatter")
+  assert_eq(init.linters, nil, "linters detected: rubocop_internal when the bundle has RuboCop")
+end)
+
 test("Shell scripts format with shfmt", function()
   local by_ft = require("conform").formatters_by_ft
   for _, ft in ipairs { "sh", "bash", "bats" } do

@@ -52,7 +52,7 @@ Trust covers a root and everything under it, on a path boundary.
 
 | Server | Where | Notes |
 |--------|-------|-------|
-| `ruby_lsp` | Ruby | `formatter = "auto"` and `linters = {"rubocop"}`: the bundle's RuboCop formats and reports |
+| `ruby_lsp` | Ruby | `formatter = "auto"`, linters detected: the bundle's RuboCop formats and reports through ruby-lsp's own integration (`rubocop_internal`). Naming `"rubocop"` would load RuboCop's add-on, which crashes after the first edit with RuboCop 1.82. |
 | `vtsls` | JavaScript, TypeScript before 7 | Navigation and completion. Where a `.flowconfig` exists, `javascript.validate.enable = false`, so Flow annotations aren't flagged. Skips TypeScript 7 roots |
 | `tsc` | TypeScript 7 | TypeScript 7's own server (`node_modules/.bin/tsc --lsp --stdio`). Attaches only where `node_modules/typescript` is 7 or later (`editor.lsp.native_ts`) |
 | `bashls` | zdots | `sh`, `bash` and `bats`; runs shellcheck with `--external-sources` |
