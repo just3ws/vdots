@@ -7,7 +7,8 @@
 --        :Prettier still runs anywhere.
 -- Shell: shfmt on <leader>f and :Format, not on save; zdots isn't shfmt-clean yet,
 --        and a save shouldn't rewrite a whole file.
--- Go:    goimports, then gofmt.
+-- Go:    goimports, then gofmt. goimports runs the go command, so an untrusted
+--        root keeps it on the installed Go (editor.trust go_env).
 
 local M = {}
 
@@ -77,6 +78,14 @@ function M.setup()
   local conform = require "conform"
   conform.setup {
     formatters_by_ft = M.by_ft,
+    formatters = {
+      goimports = {
+        env = function(_, ctx)
+          local root = vim.fs.root(ctx.dirname, { "go.mod", ".git" }) or ctx.dirname
+          return require("editor.trust").go_env(root)
+        end,
+      },
+    },
     format_on_save = function(bufnr)
       if vim.b[bufnr].autoformat == false then
         return nil

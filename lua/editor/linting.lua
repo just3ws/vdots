@@ -2,8 +2,8 @@
 --
 -- RuboCop runs inside ruby_lsp and shellcheck inside bashls, so neither is here.
 -- Each linter runs only when its tool is there for the buffer's project: a
--- missing tool is skipped, never an error on every save. The project-local ones
--- (haml-lint, eslint, stylelint) load the project's code, so they also need the
+-- missing tool is skipped, never an error on every save. The ones that load the
+-- project's code (haml-lint, eslint, stylelint, golangci-lint) also need the
 -- root trusted (editor.trust, :VdotsTrust).
 
 local M = {}
@@ -54,6 +54,11 @@ M.requires = {
   end,
   stylelint = function(root)
     return trusted(root) and exists(root .. "/node_modules/.bin/stylelint")
+  end,
+  -- The binary is the Brewfile's, but it loads the project's config and plugins,
+  -- and go.mod's toolchain line would download and run another Go.
+  golangcilint = function(root)
+    return trusted(root) and vim.fn.executable "golangci-lint" == 1
   end,
   actionlint = function(_, path)
     return vim.fn.executable "actionlint" == 1 and (path or ""):find "/%.github/workflows/" ~= nil

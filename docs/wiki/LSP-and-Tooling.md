@@ -35,8 +35,13 @@ on one that's missing. It reads the lists from `editor.formatting`,
 Opening a file must not run a cloned repo's code. Tools that load code from the
 project wait until its root is trusted: `bundle exec` linters (haml-lint),
 `node_modules/.bin` linters (eslint, stylelint), ruby-lsp (it builds a bundle
-from the project's Gemfile), `tsc --lsp` and vtsls's workspace TypeScript.
-Global tools (zsh -n, selene, actionlint) run anywhere.
+from the project's Gemfile), `tsc --lsp`, vtsls's workspace TypeScript, and
+golangci-lint (it loads the project's config and plugins). Global tools
+(zsh -n, selene, actionlint) run anywhere.
+
+A go.mod `toolchain` line makes the go command download that Go and run it.
+In an untrusted root, gopls and goimports run with `GOTOOLCHAIN=local`
+(`require("editor.trust").go_env`), so they stay on the installed Go.
 
 Trusted: this config, the zdots repo, roots added with `:VdotsTrust [dir]`
 (kept in `stdpath("state")/vdots/trusted-roots`; `:VdotsUntrust` removes one),
@@ -112,7 +117,7 @@ A linter runs only when its tool is there for the buffer's project
 | Lua | `selene` | the project has `selene.toml` |
 | zsh | `zsh -n` | always |
 | HAML | `haml-lint` (`bundle exec`, JSON reporter) | the bundle has `haml_lint` |
-| Go | `golangci-lint` | it's installed |
+| Go | `golangci-lint` | it's installed and the root is trusted |
 | JS, JSX | `eslint` | `node_modules/.bin/eslint` exists |
 | CSS, SCSS | `stylelint` | `node_modules/.bin/stylelint` exists |
 | YAML | `actionlint` | the file is under `.github/workflows/` |

@@ -3,9 +3,8 @@
 ==============================================================================
 ZDOTS PLATFORM BRIDGE                                                  *zdots*
 
-A deep integration between Neovim and the zdots Agentic Shell platform. This
-bridge allows you to leverage the zdots task engine, context database, and
-platform observability directly from within the editor.
+A bridge from Neovim to the zdots shell platform: its context engine and its
+status, through the commands in ~/.config/zsh/bin.
 
 1. Commands                          |zdots-commands|
 2. Keymaps                           |zdots-keymaps|
@@ -20,7 +19,10 @@ platform observability directly from within the editor.
         context engine via `zdots-ctx capture`. The process runs
         asynchronously in the background.
 
-:Zshenv                                                     *:Zshenv*
+:ZdotsStatus                                                *:ZdotsStatus*
+        Shows `pi-ctx-status` in a floating window. `q` or <Esc> closes it.
+
+:Zshenv                                                    *:Zshenv*
         Edits your zdots environment configuration file ($ZDOTDIR/.zshenv).
 
 :Szshenv, :Tzshenv, :Vzshenv
@@ -30,26 +32,13 @@ platform observability directly from within the editor.
 ==============================================================================
 2. Keymaps                                                   *zdots-keymaps*
 
-These keymaps use the <leader> prefix (defaulting to ";" in this config).
-
-<leader>zi                                                  *zdots-leader-zi*
-        Triggers |:ZdotsIngest| for the current buffer.
-
-<leader>zt                                                  *zdots-leader-zt*
-        Opens an interactive fuzzy picker (via Snacks.picker) showing all
-        active tasks from the zdots platform (`ztask list`). Selecting a task
-        opens the associated file.
+The bridge has no keymaps of its own. Use |:ZdotsIngest| and |:ZdotsStatus|.
 
 ==============================================================================
 3. Dashboard                                               *zdots-dashboard*
 
-The Snacks.nvim dashboard is automatically extended with a "zdots Platform"
-section. This displays a brief status summary from `zdots-status --brief`,
-including:
-- AI Mode (local/remote)
-- Platform Health
-- Active Task counts
-- Database Status
+The Snacks.nvim dashboard has a "zdots Status" key (`z`) that runs
+|:ZdotsStatus|.
 
 ==============================================================================
 4. AI Integration                                                 *zdots-ai*

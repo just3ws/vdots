@@ -67,7 +67,15 @@ local function js_root(bufnr)
 end
 
 M.configs = {
+  -- go.mod's toolchain line downloads and runs another Go: not in an untrusted root.
   gopls = {
+    cmd = function(dispatchers, config)
+      local root = (config or {}).root_dir
+      return vim.lsp.rpc.start({ "gopls" }, dispatchers, {
+        cwd = root,
+        env = require("editor.trust").go_env(root),
+      })
+    end,
     settings = {
       gopls = {
         usePlaceholders = true,

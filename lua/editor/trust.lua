@@ -2,7 +2,8 @@
 --
 -- Opening a file must not run a cloned repo's code. Tools that load code from
 -- the project (bundle exec, node_modules/.bin, ruby-lsp's composed bundle,
--- TypeScript's workspace server) run only in a trusted root. Global tools
+-- TypeScript's workspace server, golangci-lint) run only in a trusted root.
+-- Go tools elsewhere stay on the installed Go (M.go_env). Global tools
 -- (zsh -n, selene, actionlint) run anywhere.
 --
 -- Trusted: this config, the zdots repo beside it, roots added with :VdotsTrust
@@ -86,6 +87,18 @@ function M.trusted(root)
   local list = vim.list_extend(vim.deepcopy(M.static), M.read())
   local real = root and vim.uv.fs_realpath(root) or root
   return M.is_trusted(root, list) or M.is_trusted(real, list)
+end
+
+---Environment for a Go tool run in this root. A go.mod `toolchain` line makes the
+---go command download that Go and run it, so an untrusted root stays on the
+---installed one (GOTOOLCHAIN=local). Trusted roots follow go.mod.
+---@param root string?
+---@return table?
+function M.go_env(root)
+  if M.trusted(root) then
+    return nil
+  end
+  return { GOTOOLCHAIN = "local" }
 end
 
 local ROOT_MARKERS = { "Gemfile", "package.json", "go.mod", ".git" }

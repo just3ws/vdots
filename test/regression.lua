@@ -893,6 +893,24 @@ test("Project-local tools wait for trust: bundle exec, node_modules, ruby_lsp, t
   assert_true(require("editor.lsp").configs.ruby_lsp.root_dir ~= nil, "ruby_lsp checks trust")
 end)
 
+test(
+  "Go tools stay on the installed Go in an untrusted root (no go.mod toolchain download)",
+  function()
+    local trust = require "editor.trust"
+    local root = vim.fn.tempname()
+    vim.fn.mkdir(root, "p")
+    vim.fn.writefile({ "module probe", "", "go 1.99", "toolchain go1.99.0" }, root .. "/go.mod")
+    assert_eq(vim.inspect(trust.go_env(root)), vim.inspect { GOTOOLCHAIN = "local" }, "untrusted")
+    assert_eq(trust.go_env(vim.fn.stdpath "config"), nil, "trusted roots follow go.mod")
+    assert_eq(type(require("editor.lsp").configs.gopls.cmd), "function", "gopls spawns with go_env")
+    local goimports = require("conform").get_formatter_config "goimports"
+    assert_eq(type(goimports.env), "function", "goimports gets go_env")
+    assert_eq(goimports.env(goimports, { dirname = root }).GOTOOLCHAIN, "local", "goimports env")
+    local names = require("editor.linting").runnable({ "golangcilint" }, root, root .. "/a.go")
+    assert_eq(#names, 0, "golangci-lint loads the project's config and plugins: trusted roots only")
+  end
+)
+
 test(":VdotsTrust and :VdotsUntrust exist", function()
   local cmds = vim.api.nvim_get_commands {}
   assert_true(cmds.VdotsTrust ~= nil and cmds.VdotsUntrust ~= nil, "commands")

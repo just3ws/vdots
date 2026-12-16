@@ -89,9 +89,11 @@ Linting:
 
 Trusted projects:                                           *vdots-trust*
         Tools that load a project's own code (bundle exec, node_modules/.bin,
-        ruby-lsp, TypeScript's `tsc --lsp` and workspace SDK) run only in a
-        trusted root. Global tools run anywhere. This config and zdots are
-        trusted; the work extension can add roots.
+        ruby-lsp, TypeScript's `tsc --lsp` and workspace SDK, golangci-lint)
+        run only in a trusted root. Global tools run anywhere. In an
+        untrusted root, gopls and goimports run with `GOTOOLCHAIN=local`, so
+        a go.mod `toolchain` line can't download and run another Go. This
+        config and zdots are trusted; the work extension can add roots.
 
 :VdotsTrust [dir]                                               *:VdotsTrust*
         Trust the current project root (or [dir]) and everything under it.

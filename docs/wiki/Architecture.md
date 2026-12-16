@@ -53,7 +53,7 @@ lua/
     kanagawa.lua       Kanagawa Wave palette + highlight overrides (colorscheme is "kanagawa-wave")
     lualine.lua             lualine theme (kanagawa Wave colours) + rails_env component
   zdots/
-    init.lua                Lua bridge to the zdots shell platform (zdots-ctx, ztask, pi-ctx-*)
+    init.lua                Lua bridge to the zdots shell platform (zdots-ctx, pi-ctx-*)
 after/
   ftplugin/                 Per-filetype overrides: go, javascript, lua, ruby, typescript, vim
   plugin/
@@ -71,7 +71,6 @@ after/
 | Function | Shell command | Purpose |
 |----------|--------------|---------|
 | `M.get_status()` | `pi-ctx-status` | Platform status for `:ZdotsStatus` float |
-| `M.ztask(subcmd)` | `ztask <subcmd> --json` | Task list as data (no picker or keymap calls it now) |
 | `M.hydrate_context(file)` | `pi-ctx-hydrate --file --brief` | Context blob injected into CodeCompanion chat |
 | `M.ingest_buffer(bufnr)` | `zdots-ctx capture --file` | Feed current buffer into the Knowledge Layer |
 
