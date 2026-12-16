@@ -89,13 +89,24 @@ function M.trusted(root)
   return M.is_trusted(root, list) or M.is_trusted(real, list)
 end
 
+---Stricter than M.trusted: both the path and its real path must be trusted, so a
+---symlink can't lend a root trust it lacks either way.
+---@param root string?
+---@return boolean
+function M.trusted_both(root)
+  local list = vim.list_extend(vim.deepcopy(M.static), M.read())
+  local real = root and vim.uv.fs_realpath(root) or root
+  return M.is_trusted(root, list) and M.is_trusted(real, list)
+end
+
 ---Environment for a Go tool run in this root. A go.mod `toolchain` line makes the
 ---go command download that Go and run it, so an untrusted root stays on the
----installed one (GOTOOLCHAIN=local). Trusted roots follow go.mod.
+---installed one (GOTOOLCHAIN=local). Trusted roots follow go.mod; a root
+---reached through a symlink must be trusted on both sides.
 ---@param root string?
 ---@return table?
 function M.go_env(root)
-  if M.trusted(root) then
+  if M.trusted_both(root) then
     return nil
   end
   return { GOTOOLCHAIN = "local" }

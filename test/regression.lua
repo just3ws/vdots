@@ -902,6 +902,11 @@ test(
     vim.fn.writefile({ "module probe", "", "go 1.99", "toolchain go1.99.0" }, root .. "/go.mod")
     assert_eq(vim.inspect(trust.go_env(root)), vim.inspect { GOTOOLCHAIN = "local" }, "untrusted")
     assert_eq(trust.go_env(vim.fn.stdpath "config"), nil, "trusted roots follow go.mod")
+    local link = vim.fn.stdpath "config" .. "/.go-env-probe"
+    vim.uv.fs_symlink(root, link)
+    local through_link = trust.go_env(link)
+    vim.uv.fs_unlink(link)
+    assert_eq((through_link or {}).GOTOOLCHAIN, "local", "a symlink into an untrusted root")
     assert_eq(type(require("editor.lsp").configs.gopls.cmd), "function", "gopls spawns with go_env")
     local goimports = require("conform").get_formatter_config "goimports"
     assert_eq(type(goimports.env), "function", "goimports gets go_env")
