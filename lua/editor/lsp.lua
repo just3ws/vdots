@@ -67,7 +67,15 @@ local function js_root(bufnr)
 end
 
 M.configs = {
+  -- go.mod's toolchain line downloads and runs another Go: not in an untrusted root.
   gopls = {
+    cmd = function(dispatchers, config)
+      local root = (config or {}).root_dir
+      return vim.lsp.rpc.start({ "gopls" }, dispatchers, {
+        cwd = root,
+        env = require("editor.trust").go_env(root),
+      })
+    end,
     settings = {
       gopls = {
         usePlaceholders = true,
@@ -90,10 +98,13 @@ M.configs = {
       Lua = { diagnostics = { globals = { "vim" } }, workspace = { checkThirdParty = false } },
     },
   },
-  -- formatter "auto" picks RuboCop from the project's bundle (pinned there).
+  -- "auto" picks ruby-lsp's own RuboCop integration (rubocop_internal) when the
+  -- project's bundle has RuboCop, for formatting and diagnostics alike. Naming
+  -- "rubocop" would load RuboCop's add-on instead, and with RuboCop 1.82 that one
+  -- crashes on the first edit ("internal error for the Layout/IndentationWidth cop").
   -- ruby-lsp builds a bundle from the project's Gemfile, so the root must be trusted.
   ruby_lsp = {
-    init_options = { formatter = "auto", linters = { "rubocop" } },
+    init_options = { formatter = "auto" },
     root_dir = function(bufnr, on_dir)
       local root = vim.fs.root(bufnr, { "Gemfile", ".git" })
       if trusted(root) then

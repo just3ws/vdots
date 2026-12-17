@@ -335,6 +335,12 @@ test("Ruby formats through ruby_lsp (the project's bundled RuboCop)", function()
   assert_eq(by_ft.ruby, nil, "no conform formatter for ruby")
 end)
 
+test("ruby_lsp detects RuboCop itself (no 'rubocop' add-on)", function()
+  local init = require("editor.lsp").configs.ruby_lsp.init_options
+  assert_eq(init.formatter, "auto", "formatter")
+  assert_eq(init.linters, nil, "linters detected: rubocop_internal when the bundle has RuboCop")
+end)
+
 test("Shell scripts format with shfmt", function()
   local by_ft = require("conform").formatters_by_ft
   for _, ft in ipairs { "sh", "bash", "bats" } do
@@ -538,9 +544,17 @@ test("Keymap: <leader>ff mapped (grep to quickfix)", function()
   assert_true(exists, "<leader>ff should be mapped")
 end)
 
-test("Keymap: <leader>a mapped (Ack search)", function()
-  local exists, _ = keymap_exists("n", ";a")
-  assert_true(exists, "<leader>a should be mapped")
+test("Keymap: <leader>a is Aerial alone; Ack lives on <leader>fa and <leader>za", function()
+  assert_eq(vim.fn.maparg(";a", "n", false, true).desc, "Aerial (Symbols)", "<leader>a")
+  assert_true(vim.fn.maparg(";fa", "n") ~= "", "<leader>fa")
+  assert_true(vim.fn.maparg(";za", "n") ~= "", "<leader>za")
+  local defs = vim.fn.systemlist {
+    "grep",
+    "-rniE",
+    'set\\("n", "<leader>a"',
+    vim.fn.stdpath "config" .. "/lua",
+  }
+  assert_eq(#defs, 0, "no second <leader>a mapping left to be overridden")
 end)
 
 test("Keymap: <leader>at mapped (Ack to Trouble)", function()
@@ -617,6 +631,33 @@ end)
 -- ============================================================================
 -- SECTION 7: Commands
 -- ============================================================================
+test("Every <leader> key the Keymaps wiki lists is mapped", function()
+  local lines = vim.fn.readfile(vim.fn.stdpath "config" .. "/docs/wiki/Keymaps.md")
+  local live = {}
+  for _, m in ipairs(vim.api.nvim_get_keymap "n") do
+    live[m.lhs] = true
+  end
+  for _, m in ipairs(vim.api.nvim_get_keymap "x") do
+    live[m.lhs] = true
+  end
+  -- which-key groups and buffer-local maps (LspAttach, gitsigns) aren't global.
+  local skip_sections =
+    { ["which-key Groups"] = true, ["LSP (buffer-local, set on LspAttach)"] = true }
+  local buffer_local = { hs = true, hr = true, hp = true }
+  local section, missing = nil, {}
+  for _, line in ipairs(lines) do
+    section = line:match "^## (.+)" or section
+    local key = line:match "^| `<leader>([^`]+)`"
+    if key and not skip_sections[section] and not buffer_local[key] then
+      local lhs = ";" .. (key == "<space>" and " " or key)
+      if not live[lhs] then
+        missing[#missing + 1] = "<leader>" .. key
+      end
+    end
+  end
+  assert_eq(table.concat(missing, " "), "", "documented but not mapped")
+end)
+
 print "\n[Commands]"
 
 local function command_exists(name)
@@ -858,9 +899,78 @@ test("Project-local tools wait for trust: bundle exec, node_modules, ruby_lsp, t
   assert_true(require("editor.lsp").configs.ruby_lsp.root_dir ~= nil, "ruby_lsp checks trust")
 end)
 
+test(
+  "Go tools stay on the installed Go in an untrusted root (no go.mod toolchain download)",
+  function()
+    local trust = require "editor.trust"
+    local root = vim.fn.tempname()
+    vim.fn.mkdir(root, "p")
+    vim.fn.writefile({ "module probe", "", "go 1.99", "toolchain go1.99.0" }, root .. "/go.mod")
+    assert_eq(vim.inspect(trust.go_env(root)), vim.inspect { GOTOOLCHAIN = "local" }, "untrusted")
+    local trusted = vim.uv.fs_realpath(vim.fn.tempname()) or vim.fn.tempname()
+    vim.fn.mkdir(trusted, "p")
+    trusted = vim.uv.fs_realpath(trusted)
+    table.insert(trust.static, trusted)
+    local trusted_env = trust.go_env(trusted)
+    table.remove(trust.static)
+    assert_eq(trusted_env, nil, "trusted roots follow go.mod")
+    local link = vim.fn.stdpath "config" .. "/.go-env-probe"
+    vim.uv.fs_symlink(root, link)
+    local through_link = trust.go_env(link)
+    vim.uv.fs_unlink(link)
+    assert_eq((through_link or {}).GOTOOLCHAIN, "local", "a symlink into an untrusted root")
+    assert_eq(type(require("editor.lsp").configs.gopls.cmd), "function", "gopls spawns with go_env")
+    local goimports = require("conform").get_formatter_config "goimports"
+    assert_eq(type(goimports.env), "function", "goimports gets go_env")
+    assert_eq(goimports.env(goimports, { dirname = root }).GOTOOLCHAIN, "local", "goimports env")
+    local names = require("editor.linting").runnable({ "golangcilint" }, root, root .. "/a.go")
+    assert_eq(#names, 0, "golangci-lint loads the project's config and plugins: trusted roots only")
+  end
+)
+
 test(":VdotsTrust and :VdotsUntrust exist", function()
   local cmds = vim.api.nvim_get_commands {}
   assert_true(cmds.VdotsTrust ~= nil and cmds.VdotsUntrust ~= nil, "commands")
+end)
+
+test(":checkhealth editor lists every tool the config calls, with where it comes from", function()
+  local rows = require("editor.health").rows()
+  local by = {}
+  for _, r in ipairs(rows) do
+    by[r.name] = r
+  end
+  for _, name in ipairs {
+    "stylua",
+    "shfmt",
+    "goimports",
+    "prettierd",
+    "selene",
+    "golangci-lint",
+    "actionlint",
+  } do
+    assert_true(by[name] ~= nil, name .. " listed")
+    assert_eq(by[name].source, "brew", name .. " source")
+  end
+  assert_eq(by["lua-language-server"].source, "mason", "servers come from Mason")
+  assert_eq(by["haml-lint"].source, "project", "project-local tools are the project's")
+  local lint = require "lint"
+  lint.linters.ext_probe = {
+    cmd = "ext-probe-bin",
+    parser = function()
+      return {}
+    end,
+  }
+  lint.linters_by_ft.probe_ft = { "ext_probe" }
+  local ok, ext = pcall(function()
+    for _, r in ipairs(require("editor.health").rows()) do
+      if r.name == "ext-probe-bin" then
+        return r
+      end
+    end
+  end)
+  lint.linters_by_ft.probe_ft, lint.linters.ext_probe = nil, nil
+  assert_true(ok and ext ~= nil, "an extension's linter is listed by its command")
+  assert_eq(ext.source, "extension", "and as the work extension's")
 end)
 
 test("TSV and CSV open as aligned tables (csvview)", function()

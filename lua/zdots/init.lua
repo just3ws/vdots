@@ -24,22 +24,6 @@ function M.get_status()
   return lines
 end
 
----Run a ztask command and return results.
----@param subcmd string
----@return table
-function M.ztask(subcmd)
-  local cmd = string.format("%sztask %s --json 2>/dev/null", BIN_DIR, subcmd)
-  local handle = io.popen(cmd)
-  if not handle then
-    return {}
-  end
-  local result = handle:read "*a"
-  handle:close()
-
-  local ok, data = pcall(vim.fn.json_decode, result)
-  return ok and data or {}
-end
-
 ---Hydrate context for a file using the zdots platform.
 ---@param file_path string
 ---@return string

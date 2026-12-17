@@ -23,13 +23,25 @@ prepends `mason/bin` to PATH. It is **skipped entirely under `$CI` and
 headless**, so it never downloads on a throwaway runner. A new machine needs one
 Neovim restart for the servers to attach.
 
+## Checking the Toolchain
+
+`:checkhealth editor` lists every tool the config calls, grouped by where it
+comes from (Brewfile, Go, Mason, the project, the work extension), and warns
+on one that's missing. It reads the lists from `editor.formatting`,
+`editor.linting` and `editor.mason`, so it can't drift from what runs.
+
 ## Trusted Projects
 
 Opening a file must not run a cloned repo's code. Tools that load code from the
 project wait until its root is trusted: `bundle exec` linters (haml-lint),
 `node_modules/.bin` linters (eslint, stylelint), ruby-lsp (it builds a bundle
-from the project's Gemfile), `tsc --lsp` and vtsls's workspace TypeScript.
-Global tools (zsh -n, selene, actionlint) run anywhere.
+from the project's Gemfile), `tsc --lsp`, vtsls's workspace TypeScript, and
+golangci-lint (it loads the project's config and plugins). Global tools
+(zsh -n, selene, actionlint) run anywhere.
+
+A go.mod `toolchain` line makes the go command download that Go and run it.
+In an untrusted root, gopls and goimports run with `GOTOOLCHAIN=local`
+(`require("editor.trust").go_env`), so they stay on the installed Go.
 
 Trusted: this config, the zdots repo, roots added with `:VdotsTrust [dir]`
 (kept in `stdpath("state")/vdots/trusted-roots`; `:VdotsUntrust` removes one),
@@ -40,7 +52,7 @@ Trust covers a root and everything under it, on a path boundary.
 
 | Server | Where | Notes |
 |--------|-------|-------|
-| `ruby_lsp` | Ruby | `formatter = "auto"` and `linters = {"rubocop"}`: the bundle's RuboCop formats and reports |
+| `ruby_lsp` | Ruby | `formatter = "auto"`, linters detected: the bundle's RuboCop formats and reports through ruby-lsp's own integration (`rubocop_internal`). Naming `"rubocop"` would load RuboCop's add-on, which crashes after the first edit with RuboCop 1.82. |
 | `vtsls` | JavaScript, TypeScript before 7 | Navigation and completion. Where a `.flowconfig` exists, `javascript.validate.enable = false`, so Flow annotations aren't flagged. Skips TypeScript 7 roots |
 | `tsc` | TypeScript 7 | TypeScript 7's own server (`node_modules/.bin/tsc --lsp --stdio`). Attaches only where `node_modules/typescript` is 7 or later (`editor.lsp.native_ts`) |
 | `bashls` | zdots | `sh`, `bash` and `bats`; runs shellcheck with `--external-sources` |
@@ -105,7 +117,7 @@ A linter runs only when its tool is there for the buffer's project
 | Lua | `selene` | the project has `selene.toml` |
 | zsh | `zsh -n` | always |
 | HAML | `haml-lint` (`bundle exec`, JSON reporter) | the bundle has `haml_lint` |
-| Go | `golangci-lint` | it's installed |
+| Go | `golangci-lint` | it's installed and the root is trusted |
 | JS, JSX | `eslint` | `node_modules/.bin/eslint` exists |
 | CSS, SCSS | `stylelint` | `node_modules/.bin/stylelint` exists |
 | YAML | `actionlint` | the file is under `.github/workflows/` |

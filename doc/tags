@@ -7,6 +7,7 @@
 :Fack	vdots.txt	/*:Fack*
 :Fackf	vdots.txt	/*:Fackf*
 :Format	vdots.txt	/*:Format*
+:FormatToggle	vdots.txt	/*:FormatToggle*
 :NERDTree	vdots.txt	/*:NERDTree*
 :NERDTreeFind	vdots.txt	/*:NERDTreeFind*
 :NERDTreeFocus	vdots.txt	/*:NERDTreeFocus*
@@ -26,7 +27,10 @@
 :VdotsReadRefresh	vdots-readaloud.txt	/*:VdotsReadRefresh*
 :VdotsReadStop	vdots-readaloud.txt	/*:VdotsReadStop*
 :VdotsRecentMarkdown	vdots-readaloud.txt	/*:VdotsRecentMarkdown*
+:VdotsTrust	vdots.txt	/*:VdotsTrust*
+:VdotsUntrust	vdots.txt	/*:VdotsUntrust*
 :ZdotsIngest	zdots.txt	/*:ZdotsIngest*
+:ZdotsStatus	zdots.txt	/*:ZdotsStatus*
 :Zshenv	zdots.txt	/*:Zshenv*
 vdots	vdots.txt	/*vdots*
 vdots-commands	vdots.txt	/*vdots-commands*
@@ -50,13 +54,12 @@ vdots-readaloud-voice	vdots-readaloud.txt	/*vdots-readaloud-voice*
 vdots-readaloud-workflow	vdots-readaloud.txt	/*vdots-readaloud-workflow*
 vdots-readaloud.txt	vdots-readaloud.txt	/*vdots-readaloud.txt*
 vdots-search	vdots.txt	/*vdots-search*
+vdots-trust	vdots.txt	/*vdots-trust*
 vdots.txt	vdots.txt	/*vdots.txt*
 zdots	zdots.txt	/*zdots*
 zdots-ai	zdots.txt	/*zdots-ai*
 zdots-commands	zdots.txt	/*zdots-commands*
 zdots-dashboard	zdots.txt	/*zdots-dashboard*
 zdots-keymaps	zdots.txt	/*zdots-keymaps*
-zdots-leader-zi	zdots.txt	/*zdots-leader-zi*
-zdots-leader-zt	zdots.txt	/*zdots-leader-zt*
 zdots-var	zdots.txt	/*zdots-var*
 zdots.txt	zdots.txt	/*zdots.txt*
